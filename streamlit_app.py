@@ -64,6 +64,49 @@ def get_db_session():
 CHALLENGE_TYPES = ["random", "math", "logic", "memory", "word", "pattern", "riddle", "quiz"]
 DIFFICULTIES = ["beginner", "easy", "medium", "hard", "expert"]
 REPEAT_PRESETS = ["Daily", "Mon-Fri", "Weekends", "Once"]
+PAGE_BACKGROUNDS = {
+    "Auth": "https://images.unsplash.com/photo-1768995872741-1c6f32676c83?auto=format&fit=crop&w=1600&q=80",
+    "Dashboard": "https://images.unsplash.com/photo-1759513333352-d1ab38f47d15?auto=format&fit=crop&w=1600&q=80",
+    "Alarms": "https://images.unsplash.com/photo-1541480601022-2308c0f02487?auto=format&fit=crop&w=1600&q=80",
+    "Cognitive Challenge": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1600&q=80",
+    "Morning Habits": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80",
+    "Analytics & Achievements": "https://images.unsplash.com/photo-1749527834495-ff6be501afed?auto=format&fit=crop&w=1600&q=80",
+}
+
+
+def apply_page_background(page_name: str) -> None:
+    """Apply a context-matched full-page photo background with a dark readability overlay."""
+    bg_url = PAGE_BACKGROUNDS.get(page_name, PAGE_BACKGROUNDS["Dashboard"])
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: linear-gradient(rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.84)), url("{bg_url}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }}
+        [data-testid="stHeader"] {{
+            background: transparent;
+        }}
+        [data-testid="stSidebar"] {{
+            background: rgba(11, 17, 32, 0.88);
+            backdrop-filter: blur(10px);
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stForm"],
+        [data-testid="stMetric"] {{
+            background: rgba(15, 23, 42, 0.76);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+        }}
+        [data-testid="stMetric"] {{
+            padding: 0.75rem 1rem;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 ACHIEVEMENT_DEFS = [
     ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "", 1),
     ("five_solves", "Sharp Mind", "Complete 5 cognitive challenges.", "", 5),
@@ -514,6 +557,7 @@ def render_analytics(user_id: int) -> None:
 
 def main() -> None:
     if "user_id" not in st.session_state:
+        apply_page_background("Auth")
         render_auth_page()
         return
 
@@ -529,6 +573,8 @@ def main() -> None:
         if st.button("Sign Out", use_container_width=True):
             _logout()
             st.rerun()
+
+    apply_page_background(page)
 
     if page == "Dashboard":
         render_dashboard(user_id)

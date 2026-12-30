@@ -124,19 +124,22 @@ def apply_page_theme(page_name: str) -> None:
             padding-bottom: 3rem;
         }}
 
-        /* Top navigation bar wrapper */
-        .ws-navbar {{
+        /* Floating sticky menu bar */
+        .ws-float-bar {{
+            position: sticky;
+            top: 0.75rem;
+            z-index: 999;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.85rem 1.25rem;
-            margin-bottom: 0.75rem;
-            background: rgba(15, 23, 42, 0.74);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.4);
+            padding: 0.75rem 1.2rem;
+            margin-bottom: 0.6rem;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 18px;
+            box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
         }}
         .ws-brand {{
             display: flex;
@@ -161,14 +164,38 @@ def apply_page_theme(page_name: str) -> None:
             color: #94a3b8;
             margin-left: 0.35rem;
         }}
+        .ws-right-meta {{
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }}
         .ws-user-pill {{
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #e2e8f0;
-            background: rgba(30, 41, 59, 0.8);
+            background: rgba(30, 41, 59, 0.85);
             border: 1px solid rgba(148, 163, 184, 0.22);
-            padding: 0.35rem 0.8rem;
+            padding: 0.32rem 0.78rem;
             border-radius: 999px;
+        }}
+        @keyframes wsInflate {{
+            from {{
+                opacity: 0;
+                transform: translateY(-8px) scale(0.97);
+            }}
+            to {{
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }}
+        }}
+        .ws-menu-grid-hint {{
+            animation: wsInflate 0.2s ease-out;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 0.45rem;
         }}
 
         /* Page hero header */
@@ -345,35 +372,61 @@ def _unlock_achievements(db, user_id: int, solved_count: int, elapsed: float, sc
 
 
 def render_top_navbar(current_page: str) -> str:
-    """Render a full-width top navigation bar with zero sidebar."""
-    st.markdown(
-        f"""
-        <div class="ws-navbar">
-            <div class="ws-brand">
-                <span class="ws-brand-mark"></span>
-                <span class="ws-brand-name">Wellspring</span>
-                <span class="ws-brand-sub">Cognitive Alarm Platform</span>
-            </div>
-            <div class="ws-user-pill">{st.session_state['user_name']}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """Render a floating expandable ('inflatable') menu bar with a grid launcher."""
+    is_open = st.session_state.get("menu_open", False)
+    current_label = dict(NAV_PAGES).get(current_page, current_page)
 
-    nav_cols = st.columns([1.1, 1.0, 1.15, 1.0, 1.1, 0.9], gap="small")
-    selected = current_page
-    for col, (page_key, label) in zip(nav_cols[:-1], NAV_PAGES):
-        btn_type = "primary" if current_page == page_key else "secondary"
-        if col.button(label, key=f"nav_{page_key}", type=btn_type, use_container_width=True):
-            selected = page_key
-            st.session_state["nav_page"] = page_key
+    bar_left, bar_right = st.columns([5, 1.2], vertical_alignment="center")
+    with bar_left:
+        st.markdown(
+            f"""
+            <div class="ws-float-bar">
+                <div class="ws-brand">
+                    <span class="ws-brand-mark"></span>
+                    <span class="ws-brand-name">Wellspring</span>
+                    <span class="ws-brand-sub">/ {current_label}</span>
+                </div>
+                <div class="ws-right-meta">
+                    <span class="ws-user-pill">{st.session_state['user_name']}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with bar_right:
+        menu_btn_label = "Close Menu" if is_open else "Menu"
+        menu_btn_type = "primary" if is_open else "secondary"
+        if st.button(menu_btn_label, key="toggle_float_menu", type=menu_btn_type, use_container_width=True):
+            st.session_state["menu_open"] = not is_open
             st.rerun()
 
-    if nav_cols[-1].button("Sign Out", key="nav_signout", type="secondary", use_container_width=True):
-        _logout()
-        st.rerun()
+    if is_open:
+        with st.container(border=True):
+            st.markdown('<div class="ws-menu-grid-hint">Navigate</div>', unsafe_allow_html=True)
+            grid_items = [
+                ("Dashboard", "Dashboard", "Morning overview and quick wake test"),
+                ("Alarms", "Alarms", "Manage wake schedules and difficulty"),
+                ("Cognitive Challenge", "Challenges", "Solve timed cognitive puzzles"),
+                ("Morning Habits", "Habits", "Track daily post-wake routines"),
+                ("Analytics & Achievements", "Analytics", "Score trends and unlocked badges"),
+                ("__signout__", "Sign Out", "End your current session"),
+            ]
+            for row_start in (0, 3):
+                cols = st.columns(3, gap="medium")
+                for col, (page_key, label, desc) in zip(cols, grid_items[row_start : row_start + 3]):
+                    with col:
+                        is_active = current_page == page_key
+                        btn_type = "primary" if is_active else "secondary"
+                        if st.button(label, key=f"grid_nav_{page_key}", type=btn_type, use_container_width=True):
+                            st.session_state["menu_open"] = False
+                            if page_key == "__signout__":
+                                _logout()
+                            else:
+                                st.session_state["nav_page"] = page_key
+                            st.rerun()
+                        st.caption(desc)
 
-    return selected
+    return current_page
 
 
 def render_auth_page() -> None:

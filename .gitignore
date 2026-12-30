@@ -1,5 +1,15 @@
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-.venv/
-data/*.db
+*$py.class
+
+# Environment variables
 .env
+
+# Editor / IDE settings
+.vscode/
+.idea/
+
+# Local databases
+*.db
+

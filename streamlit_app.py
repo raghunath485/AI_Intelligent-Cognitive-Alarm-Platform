@@ -179,13 +179,30 @@ def apply_page_theme(page_name: str) -> None:
             border-radius: 999px;
         }}
         @keyframes wsInflate {{
+            0% {{
+                opacity: 0;
+                transform: scale(0.12) translateY(-20px);
+                filter: blur(8px);
+            }}
+            70% {{
+                opacity: 1;
+                transform: scale(1.015) translateY(2px);
+                filter: blur(0px);
+            }}
+            100% {{
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0px);
+            }}
+        }}
+        @keyframes wsItemReveal {{
             from {{
                 opacity: 0;
-                transform: translateY(-8px) scale(0.97);
+                transform: translate(14px, -10px) scale(0.92);
             }}
             to {{
                 opacity: 1;
-                transform: translateY(0) scale(1);
+                transform: translate(0, 0) scale(1);
             }}
         }}
         .ws-menu-grid-hint {{
@@ -199,17 +216,24 @@ def apply_page_theme(page_name: str) -> None:
             text-align: center;
         }}
 
-        /* .raw-inspired inflatable grid menu with corner brackets, sibling blur & giant watermark */
+        /* .raw-inspired origin-aware inflatable grid menu */
         .st-key-raw_menu {{
             position: relative;
             overflow: hidden;
-            animation: wsInflate 0.22s ease-out;
+            transform-origin: calc(100% - 26px) -16px;
+            animation: wsInflate 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             padding: 2rem 1.5rem !important;
             margin-bottom: 1rem;
-            background: rgba(9, 14, 28, 0.86) !important;
-            border: 1px solid rgba(148, 163, 184, 0.24) !important;
+            background:
+                radial-gradient(circle at 96% 4%, rgba(59, 130, 246, 0.24), transparent 45%),
+                radial-gradient(circle at 82% 8%, rgba(255, 59, 107, 0.14), transparent 40%),
+                rgba(9, 14, 28, 0.88) !important;
+            border: 1px solid rgba(148, 163, 184, 0.26) !important;
             border-radius: 20px !important;
-            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.7);
+            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.72);
+        }}
+        .st-key-raw_menu [data-testid="stHorizontalBlock"] {{
+            animation: wsItemReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
         }}
         .st-key-raw_menu::before {{
             content: "WELLSPRING";

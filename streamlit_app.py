@@ -188,6 +188,52 @@ def apply_page_theme(page_name: str) -> None:
                 transform: translateY(0) scale(1);
             }}
         }}
+        /* Circular 3-bar hamburger menu toggle at top-right */
+        .st-key-toggle_float_menu {{
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }}
+        .st-key-toggle_float_menu .stButton {{
+            width: auto !important;
+        }}
+        .st-key-toggle_float_menu .stButton > button {{
+            width: 48px !important;
+            height: 48px !important;
+            min-width: 48px !important;
+            padding: 0 !important;
+            border-radius: 999px !important;
+            color: transparent !important;
+            font-size: 0 !important;
+            background-color: rgba(15, 23, 42, 0.85) !important;
+            border: 1px solid rgba(148, 163, 184, 0.3) !important;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.5) !important;
+            background-image:
+                linear-gradient(#f8fafc, #f8fafc),
+                linear-gradient(#f8fafc, #f8fafc),
+                linear-gradient(#f8fafc, #f8fafc) !important;
+            background-repeat: no-repeat !important;
+            background-size: 20px 2px, 14px 2px, 20px 2px !important;
+            background-position: center 15px, center 23px, center 31px !important;
+            transition: all 0.2s ease !important;
+        }}
+        .st-key-toggle_float_menu .stButton > button:hover {{
+            border-color: rgba(129, 140, 248, 0.85) !important;
+            transform: scale(1.06) !important;
+            background-size: 20px 2px, 20px 2px, 20px 2px !important;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.55) !important;
+        }}
+        .st-key-toggle_float_menu .stButton > button[kind="primary"] {{
+            border-color: rgba(59, 130, 246, 0.9) !important;
+            background-color: rgba(30, 41, 59, 0.95) !important;
+            background-image:
+                linear-gradient(#ff3b6b, #ff3b6b),
+                linear-gradient(#22c55e, #22c55e),
+                linear-gradient(#3b82f6, #3b82f6) !important;
+            background-size: 20px 2px, 20px 2px, 20px 2px !important;
+            background-position: center 15px, center 23px, center 31px !important;
+            box-shadow: 0 0 22px rgba(59, 130, 246, 0.65) !important;
+        }}
         .ws-menu-grid-hint {{
             animation: wsInflate 0.2s ease-out;
             font-size: 0.78rem;
@@ -497,7 +543,7 @@ def render_top_navbar(current_page: str) -> str:
     is_open = st.session_state.get("menu_open", False)
     current_label = dict(NAV_PAGES).get(current_page, current_page)
 
-    bar_left, bar_right = st.columns([5, 1.2], vertical_alignment="center")
+    bar_left, bar_right = st.columns([6.5, 0.8], vertical_alignment="center")
     with bar_left:
         st.markdown(
             f"""
@@ -515,9 +561,8 @@ def render_top_navbar(current_page: str) -> str:
             unsafe_allow_html=True,
         )
     with bar_right:
-        menu_btn_label = "Close Menu" if is_open else "Menu"
         menu_btn_type = "primary" if is_open else "secondary"
-        if st.button(menu_btn_label, key="toggle_float_menu", type=menu_btn_type, use_container_width=True):
+        if st.button(" ", key="toggle_float_menu", type=menu_btn_type, help="Open navigation menu"):
             st.session_state["menu_open"] = not is_open
             st.rerun()
 

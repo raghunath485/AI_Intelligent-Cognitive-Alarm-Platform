@@ -188,52 +188,6 @@ def apply_page_theme(page_name: str) -> None:
                 transform: translateY(0) scale(1);
             }}
         }}
-        /* Circular 3-bar hamburger menu toggle at top-right */
-        .st-key-toggle_float_menu {{
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-        }}
-        .st-key-toggle_float_menu .stButton {{
-            width: auto !important;
-        }}
-        .st-key-toggle_float_menu .stButton > button {{
-            width: 48px !important;
-            height: 48px !important;
-            min-width: 48px !important;
-            padding: 0 !important;
-            border-radius: 999px !important;
-            color: transparent !important;
-            font-size: 0 !important;
-            background-color: rgba(15, 23, 42, 0.85) !important;
-            border: 1px solid rgba(148, 163, 184, 0.3) !important;
-            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.5) !important;
-            background-image:
-                linear-gradient(#f8fafc, #f8fafc),
-                linear-gradient(#f8fafc, #f8fafc),
-                linear-gradient(#f8fafc, #f8fafc) !important;
-            background-repeat: no-repeat !important;
-            background-size: 20px 2px, 14px 2px, 20px 2px !important;
-            background-position: center 15px, center 23px, center 31px !important;
-            transition: all 0.2s ease !important;
-        }}
-        .st-key-toggle_float_menu .stButton > button:hover {{
-            border-color: rgba(129, 140, 248, 0.85) !important;
-            transform: scale(1.06) !important;
-            background-size: 20px 2px, 20px 2px, 20px 2px !important;
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.55) !important;
-        }}
-        .st-key-toggle_float_menu .stButton > button[kind="primary"] {{
-            border-color: rgba(59, 130, 246, 0.9) !important;
-            background-color: rgba(30, 41, 59, 0.95) !important;
-            background-image:
-                linear-gradient(#ff3b6b, #ff3b6b),
-                linear-gradient(#22c55e, #22c55e),
-                linear-gradient(#3b82f6, #3b82f6) !important;
-            background-size: 20px 2px, 20px 2px, 20px 2px !important;
-            background-position: center 15px, center 23px, center 31px !important;
-            box-shadow: 0 0 22px rgba(59, 130, 246, 0.65) !important;
-        }}
         .ws-menu-grid-hint {{
             animation: wsInflate 0.2s ease-out;
             font-size: 0.78rem;
@@ -435,6 +389,92 @@ def apply_page_theme(page_name: str) -> None:
             color: #ffffff !important;
             border-color: rgba(129, 140, 248, 0.85) !important;
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.65) !important;
+        }}
+
+        /* Circular 2-bar menu toggle at top-right with RGB aura & morph-to-X */
+        .stApp .st-key-toggle_float_menu {{
+            display: flex !important;
+            justify-content: flex-end !important;
+            align-items: center !important;
+        }}
+        .stApp .st-key-toggle_float_menu .stButton {{
+            width: 52px !important;
+            flex: 0 0 52px !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="secondary"],
+        .stApp .st-key-toggle_float_menu button[kind="primary"] {{
+            position: relative !important;
+            width: 52px !important;
+            min-width: 52px !important;
+            max-width: 52px !important;
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            color: transparent !important;
+            font-size: 0 !important;
+            background: radial-gradient(circle at 30% 30%, rgba(30, 41, 59, 0.95), rgba(9, 14, 28, 0.98)) !important;
+            border: 2px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 8px 26px rgba(2, 6, 23, 0.65), 0 0 0 0 rgba(59, 130, 246, 0) !important;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+        }}
+        .stApp .st-key-toggle_float_menu button::before,
+        .stApp .st-key-toggle_float_menu button::after {{
+            content: "" !important;
+            position: absolute !important;
+            left: 50% !important;
+            width: 22px !important;
+            height: 2.5px !important;
+            background: #ffffff !important;
+            border-radius: 999px !important;
+            transform: translateX(-50%) !important;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.45) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button::before {{
+            top: 19px !important;
+        }}
+        .stApp .st-key-toggle_float_menu button::after {{
+            top: 28px !important;
+            width: 15px !important;
+        }}
+        .stApp .st-key-toggle_float_menu button:hover {{
+            transform: scale(1.1) !important;
+            border-color: #3b82f6 !important;
+            box-shadow:
+                0 0 18px rgba(255, 59, 107, 0.55),
+                0 0 32px rgba(34, 197, 94, 0.45),
+                0 0 46px rgba(59, 130, 246, 0.55) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="secondary"]:hover::before {{
+            transform: translateX(-42%) !important;
+            background: linear-gradient(90deg, #ff3b6b, #ffffff) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="secondary"]:hover::after {{
+            width: 22px !important;
+            transform: translateX(-58%) !important;
+            background: linear-gradient(90deg, #22c55e, #3b82f6) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="primary"] {{
+            border-color: #ff3b6b !important;
+            box-shadow:
+                0 0 20px rgba(255, 59, 107, 0.65),
+                0 0 36px rgba(59, 130, 246, 0.6) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="primary"]::before {{
+            top: 24px !important;
+            width: 22px !important;
+            transform: translateX(-50%) rotate(45deg) !important;
+            background: #ff3b6b !important;
+            box-shadow: 0 0 10px rgba(255, 59, 107, 0.8) !important;
+        }}
+        .stApp .st-key-toggle_float_menu button[kind="primary"]::after {{
+            top: 24px !important;
+            width: 22px !important;
+            transform: translateX(-50%) rotate(-45deg) !important;
+            background: #3b82f6 !important;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8) !important;
         }}
 
         /* Status pills */

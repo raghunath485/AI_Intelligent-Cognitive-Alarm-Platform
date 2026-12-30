@@ -80,6 +80,14 @@ PAGE_BACKGROUNDS = {
     "Morning Habits": "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=1600&q=80",
     "Analytics & Achievements": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80",
 }
+PAGE_TINTS = {
+    "Auth": (1.0, 0.35, 0.65),
+    "Dashboard": (0.25, 0.65, 1.0),
+    "Alarms": (1.0, 0.45, 0.25),
+    "Cognitive Challenge": (0.2, 0.95, 0.55),
+    "Morning Habits": (0.65, 0.4, 1.0),
+    "Analytics & Achievements": (0.15, 0.85, 0.95),
+}
 ACHIEVEMENT_DEFS = [
     ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "", 1),
     ("five_solves", "Sharp Mind", "Complete 5 cognitive challenges.", "", 5),
@@ -89,8 +97,9 @@ ACHIEVEMENT_DEFS = [
 
 
 def apply_page_theme(page_name: str) -> None:
-    """Apply context-matched background photo, hide sidebar, and style glassmorphic UI."""
+    """Apply WebGL Raymarching + PBR + Soft Shadows + Pond Ripple background and glassmorphic UI."""
     bg_url = PAGE_BACKGROUNDS.get(page_name, PAGE_BACKGROUNDS["Dashboard"])
+    tint = PAGE_TINTS.get(page_name, (0.25, 0.65, 1.0))
     st.markdown(
         f"""
         <style>
@@ -101,11 +110,20 @@ def apply_page_theme(page_name: str) -> None:
         }}
 
         .stApp {{
-            background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.36) 0%, rgba(9, 14, 28, 0.62) 100%), url("{bg_url}");
+            background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.55) 0%, rgba(9, 14, 28, 0.72) 100%), url("{bg_url}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
             color: #f8fafc;
+        }}
+        #ws-webgl-bg {{
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.92;
         }}
 
         /* Remove sidebar and top chrome completely */
@@ -595,36 +613,321 @@ def apply_page_theme(page_name: str) -> None:
         unsafe_allow_html=True,
     )
     components.html(
-        """
+        f"""
         <script>
-        (function() {
-            try {
-                const doc = window.parent.document;
-                if (doc.__wsPondBound) return;
-                doc.__wsPondBound = true;
-                let last = 0;
-                function spawnRipple(x, y, size) {
-                    const el = doc.createElement("span");
-                    el.className = "ws-ripple-live";
-                    el.style.left = x + "px";
-                    el.style.top = y + "px";
-                    el.style.width = size + "px";
-                    el.style.height = size + "px";
-                    doc.body.appendChild(el);
-                    setTimeout(() => el.remove(), 2250);
-                }
-                doc.addEventListener("pointermove", (e) => {
-                    const now = Date.now();
-                    if (now - last < 180) return;
-                    last = now;
-                    spawnRipple(e.clientX, e.clientY, 220);
-                }, { passive: true });
-                doc.addEventListener("pointerdown", (e) => {
-                    spawnRipple(e.clientX, e.clientY, 320);
-                    setTimeout(() => spawnRipple(e.clientX, e.clientY, 220), 180);
-                }, { passive: true });
-            } catch (err) {}
-        })();
+        (function() {{
+            try {{
+                const parentWin = window.parent;
+                const doc = parentWin.document;
+                parentWin.__wsTint = [{tint[0]}, {tint[1]}, {tint[2]}];
+
+                if (!doc.__wsWebGLInit) {{
+                    doc.__wsWebGLInit = true;
+                    const canvas = doc.createElement("canvas");
+                    canvas.id = "ws-webgl-bg";
+                    doc.body.prepend(canvas);
+
+                    const gl = canvas.getContext("webgl", {{ alpha: true, antialias: false, powerPreference: "high-performance" }});
+                    if (gl) {{
+                        const vsSrc = `
+                            attribute vec2 a_pos;
+                            void main() {{
+                                gl_Position = vec4(a_pos, 0.0, 1.0);
+                            }}
+                        `;
+                        const fsSrc = `
+                            precision highp float;
+                            uniform vec2 u_res;
+                            uniform float u_time;
+                            uniform vec3 u_tint;
+                            uniform vec4 u_ripples[8];
+
+                            const float PI = 3.14159265;
+
+                            float smin(float a, float b, float k) {{
+                                float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+                                return mix(b, a, h) - k * h * (1.0 - h);
+                            }}
+
+                            float sdSphere(vec3 p, float r) {{
+                                return length(p) - r;
+                            }}
+
+                            float sdTorus(vec3 p, vec2 t) {{
+                                vec2 q = vec2(length(p.xz) - t.x, p.y);
+                                return length(q) - t.y;
+                            }}
+
+                            mat2 rot(float a) {{
+                                float s = sin(a), c = cos(a);
+                                return mat2(c, -s, s, c);
+                            }}
+
+                            float waterHeight(vec2 xz) {{
+                                float h = 0.0;
+                                // Ambient pond waves
+                                float d1 = length(xz - vec2(-1.3, 0.6));
+                                float d2 = length(xz - vec2(1.4, -0.4));
+                                h += sin(d1 * 10.0 - u_time * 2.6) * exp(-d1 * 0.45) * 0.032;
+                                h += sin(d2 * 12.0 - u_time * 3.1) * exp(-d2 * 0.55) * 0.026;
+                                // Interactive pointer/click pond ripples
+                                for (int i = 0; i < 8; i++) {{
+                                    vec4 rp = u_ripples[i];
+                                    if (rp.z > 0.0) {{
+                                        float age = u_time - rp.z;
+                                        if (age > 0.0 && age < 4.0) {{
+                                            float d = length(xz - rp.xy);
+                                            h += sin(d * 18.0 - age * 8.5) * exp(-d * 1.1) * exp(-age * 0.95) * 0.055;
+                                        }}
+                                    }}
+                                }}
+                                return h;
+                            }}
+
+                            // Returns vec2(distance, materialId)
+                            // matId: 0.0 = water, 1.0 = chrome sphere, 2.0 = RGB torus, 3.0 = obsidian orb
+                            vec2 mapScene(vec3 p) {{
+                                float wh = waterHeight(p.xz);
+                                float dWater = p.y + 0.85 - wh;
+
+                                vec3 p1 = p - vec3(sin(u_time * 0.6) * 0.9, 0.25 + sin(u_time * 1.1) * 0.16, 0.1);
+                                float dSph1 = sdSphere(p1, 0.56);
+
+                                vec3 p2 = p - vec3(-0.95, 0.15 + cos(u_time * 0.9) * 0.18, -0.35);
+                                p2.xz *= rot(u_time * 0.5);
+                                p2.xy *= rot(u_time * 0.35);
+                                float dTor = sdTorus(p2, vec2(0.48, 0.15));
+
+                                vec3 p3 = p - vec3(1.15, 0.05 + sin(u_time * 1.4 + 1.0) * 0.14, -0.5);
+                                float dSph2 = sdSphere(p3, 0.38);
+
+                                float dObj = smin(dSph1, dTor, 0.22);
+                                dObj = smin(dObj, dSph2, 0.18);
+
+                                if (dWater < dObj) {{
+                                    return vec2(dWater, 0.0);
+                                }}
+                                float mat = (dSph1 < dTor && dSph1 < dSph2) ? 1.0 : (dTor < dSph2 ? 2.0 : 3.0);
+                                return vec2(dObj, mat);
+                            }}
+
+                            vec3 calcNormal(vec3 p) {{
+                                vec2 e = vec2(0.0025, 0.0);
+                                return normalize(vec3(
+                                    mapScene(p + e.xyy).x - mapScene(p - e.xyy).x,
+                                    mapScene(p + e.yxy).x - mapScene(p - e.yxy).x,
+                                    mapScene(p + e.yyx).x - mapScene(p - e.yyx).x
+                                ));
+                            }}
+
+                            // Raymarched Soft Shadow Mapping
+                            float calcSoftShadow(vec3 ro, vec3 rd, float mint, float maxt, float k) {{
+                                float res = 1.0;
+                                float t = mint;
+                                for (int i = 0; i < 24; i++) {{
+                                    float h = mapScene(ro + rd * t).x;
+                                    res = min(res, k * h / t);
+                                    t += clamp(h, 0.03, 0.25);
+                                    if (res < 0.005 || t > maxt) break;
+                                }}
+                                return clamp(res, 0.0, 1.0);
+                            }}
+
+                            float calcAO(vec3 pos, vec3 nor) {{
+                                float occ = 0.0;
+                                float sca = 1.0;
+                                for (int i = 0; i < 4; i++) {{
+                                    float h = 0.04 + 0.12 * float(i);
+                                    float d = mapScene(pos + h * nor).x;
+                                    occ += (h - d) * sca;
+                                    sca *= 0.7;
+                                }}
+                                return clamp(1.0 - 2.2 * occ, 0.0, 1.0);
+                            }}
+
+                            // Cook-Torrance PBR BRDF
+                            float DistributionGGX(vec3 N, vec3 H, float roughness) {{
+                                float a = roughness * roughness;
+                                float a2 = a * a;
+                                float NdotH = max(dot(N, H), 0.0);
+                                float denom = (NdotH * NdotH * (a2 - 1.0) + 1.0);
+                                return a2 / (PI * denom * denom + 0.0001);
+                            }}
+
+                            float GeometrySchlickGGX(float NdotV, float roughness) {{
+                                float r = roughness + 1.0;
+                                float k = (r * r) / 8.0;
+                                return NdotV / (NdotV * (1.0 - k) + k + 0.0001);
+                            }}
+
+                            float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {{
+                                return GeometrySchlickGGX(max(dot(N, V), 0.0), roughness) *
+                                       GeometrySchlickGGX(max(dot(N, L), 0.0), roughness);
+                            }}
+
+                            vec3 fresnelSchlick(float cosTheta, vec3 F0) {{
+                                return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+                            }}
+
+                            vec3 evalPBR(vec3 N, vec3 V, vec3 L, vec3 lightCol, vec3 albedo, float metallic, float roughness, float shadow) {{
+                                vec3 H = normalize(V + L);
+                                vec3 F0 = mix(vec3(0.04), albedo, metallic);
+                                float NDF = DistributionGGX(N, H, roughness);
+                                float G = GeometrySmith(N, V, L, roughness);
+                                vec3 F = fresnelSchlick(max(dot(H, V), 0.0), F0);
+                                vec3 spec = (NDF * G * F) / (4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.001);
+                                vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+                                float NdotL = max(dot(N, L), 0.0);
+                                return (kD * albedo / PI + spec) * lightCol * NdotL * shadow;
+                            }}
+
+                            vec3 skyColor(vec3 rd) {{
+                                float t = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
+                                vec3 horizon = mix(vec3(0.05, 0.08, 0.18), u_tint * 0.38, 0.55);
+                                vec3 zenith = vec3(0.02, 0.03, 0.09);
+                                return mix(horizon, zenith, pow(t, 0.8));
+                            }}
+
+                            void main() {{
+                                vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+                                vec3 ro = vec3(0.0, 0.45, 3.6);
+                                vec3 rd = normalize(vec3(uv, -1.35));
+
+                                float t = 0.0;
+                                float mat = -1.0;
+                                for (int i = 0; i < 48; i++) {{
+                                    vec2 res = mapScene(ro + rd * t);
+                                    if (res.x < 0.003 || t > 18.0) {{
+                                        if (res.x < 0.003) mat = res.y;
+                                        break;
+                                    }}
+                                    t += res.x * 0.9;
+                                }}
+
+                                vec3 col = skyColor(rd);
+                                if (mat >= 0.0) {{
+                                    vec3 pos = ro + rd * t;
+                                    vec3 N = calcNormal(pos);
+                                    vec3 V = -rd;
+
+                                    vec3 albedo = vec3(0.06, 0.12, 0.22);
+                                    float metallic = 0.15;
+                                    float roughness = 0.08;
+
+                                    if (mat > 0.5 && mat < 1.5) {{
+                                        albedo = vec3(0.82, 0.86, 0.96);
+                                        metallic = 0.92;
+                                        roughness = 0.14;
+                                    }} else if (mat >= 1.5 && mat < 2.5) {{
+                                        albedo = 0.5 + 0.5 * cos(u_time * 0.6 + pos.xyx + vec3(0.0, 2.0, 4.0));
+                                        metallic = 0.78;
+                                        roughness = 0.2;
+                                    }} else if (mat >= 2.5) {{
+                                        albedo = u_tint;
+                                        metallic = 0.65;
+                                        roughness = 0.18;
+                                    }}
+
+                                    vec3 lPos1 = vec3(2.4 * cos(u_time * 0.35), 3.2, 2.2 * sin(u_time * 0.35));
+                                    vec3 L1 = normalize(lPos1 - pos);
+                                    vec3 lCol1 = mix(vec3(1.4, 1.5, 1.8), u_tint * 2.4, 0.5);
+                                    float sh1 = calcSoftShadow(pos + N * 0.015, L1, 0.05, 8.0, 12.0);
+
+                                    vec3 L2 = normalize(vec3(-2.5, 2.0, 1.5));
+                                    vec3 lCol2 = vec3(0.35, 0.95, 0.65) * 1.1;
+
+                                    float ao = calcAO(pos, N);
+                                    col = evalPBR(N, V, L1, lCol1, albedo, metallic, roughness, sh1);
+                                    col += evalPBR(N, V, L2, lCol2, albedo, metallic, roughness, 1.0);
+                                    col += albedo * 0.12 * ao;
+
+                                    // Fresnel environment & water reflection
+                                    vec3 R = reflect(rd, N);
+                                    float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+                                    col += skyColor(R) * mix(0.25, 0.95, fres) * (1.0 - roughness);
+                                    col = mix(col, skyColor(rd), smoothstep(6.0, 17.0, t));
+                                }}
+
+                                // Tone map + gamma
+                                col = col / (col + vec3(1.0));
+                                col = pow(col, vec3(1.0 / 2.2));
+                                gl_FragColor = vec4(col, 0.92);
+                            }}
+                        `;
+
+                        function compile(type, src) {{
+                            const s = gl.createShader(type);
+                            gl.shaderSource(s, src);
+                            gl.compileShader(s);
+                            return s;
+                        }}
+
+                        const prog = gl.createProgram();
+                        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+                        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+                        gl.linkProgram(prog);
+                        gl.useProgram(prog);
+
+                        const buf = gl.createBuffer();
+                        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+                        const aPos = gl.getAttribLocation(prog, "a_pos");
+                        gl.enableVertexAttribArray(aPos);
+                        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+                        const uRes = gl.getUniformLocation(prog, "u_res");
+                        const uTime = gl.getUniformLocation(prog, "u_time");
+                        const uTint = gl.getUniformLocation(prog, "u_tint");
+                        const uRipples = gl.getUniformLocation(prog, "u_ripples");
+
+                        const ripples = new Float32Array(32);
+                        let rIdx = 0;
+                        const start = performance.now();
+
+                        function resize() {{
+                            const scale = 0.65;
+                            canvas.width = Math.floor(parentWin.innerWidth * scale);
+                            canvas.height = Math.floor(parentWin.innerHeight * scale);
+                            gl.viewport(0, 0, canvas.width, canvas.height);
+                        }}
+                        resize();
+                        parentWin.addEventListener("resize", resize);
+
+                        function addRipple(clientX, clientY) {{
+                            const nx = ((clientX / parentWin.innerWidth) - 0.5) * 3.4;
+                            const nz = ((clientY / parentWin.innerHeight) - 0.5) * 2.6;
+                            const nowSec = (performance.now() - start) * 0.001;
+                            ripples[rIdx * 4 + 0] = nx;
+                            ripples[rIdx * 4 + 1] = nz;
+                            ripples[rIdx * 4 + 2] = nowSec;
+                            ripples[rIdx * 4 + 3] = 1.0;
+                            rIdx = (rIdx + 1) % 8;
+                        }}
+
+                        let lastMove = 0;
+                        doc.addEventListener("pointermove", (e) => {{
+                            const now = Date.now();
+                            if (now - lastMove < 220) return;
+                            lastMove = now;
+                            addRipple(e.clientX, e.clientY);
+                        }}, {{ passive: true }});
+                        doc.addEventListener("pointerdown", (e) => addRipple(e.clientX, e.clientY), {{ passive: true }});
+
+                        function frame() {{
+                            const t = (performance.now() - start) * 0.001;
+                            const ct = parentWin.__wsTint || [0.25, 0.65, 1.0];
+                            gl.uniform2f(uRes, canvas.width, canvas.height);
+                            gl.uniform1f(uTime, t);
+                            gl.uniform3f(uTint, ct[0], ct[1], ct[2]);
+                            gl.uniform4fv(uRipples, ripples);
+                            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                            parentWin.requestAnimationFrame(frame);
+                        }}
+                        parentWin.requestAnimationFrame(frame);
+                    }}
+                }}
+            }} catch (err) {{}}
+        }})();
         </script>
         """,
         height=0,

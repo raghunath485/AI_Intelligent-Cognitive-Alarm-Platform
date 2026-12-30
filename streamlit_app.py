@@ -336,30 +336,59 @@ def apply_page_theme(page_name: str) -> None:
             font-weight: 800;
         }}
 
-        /* Buttons */
-        .stButton > button {{
+        /* Buttons + Hold-to-Confirm press fill effect */
+        .stButton > button,
+        [data-testid="stFormSubmitButton"] > button {{
             border-radius: 10px !important;
             font-weight: 600 !important;
-            transition: all 0.18s ease !important;
+            background-repeat: no-repeat !important;
+            background-position: left center !important;
+            transition: background-size 0.18s ease, transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
         }}
-        .stButton > button[kind="primary"] {{
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+        .stButton > button[kind="primary"],
+        [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
+            background-color: #4f46e5 !important;
+            background-image:
+                linear-gradient(90deg, rgba(255, 59, 107, 0.9), rgba(34, 197, 94, 0.9), rgba(59, 130, 246, 0.95)),
+                linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+            background-size: 0% 100%, 100% 100% !important;
             border: none !important;
             color: #ffffff !important;
             box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
         }}
-        .stButton > button[kind="primary"]:hover {{
+        .stButton > button[kind="primary"]:hover,
+        [data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {{
             filter: brightness(1.08);
             transform: translateY(-1px);
         }}
-        .stButton > button[kind="secondary"] {{
-            background: rgba(30, 41, 59, 0.72) !important;
-            border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        .stButton > button[kind="secondary"],
+        [data-testid="stFormSubmitButton"] > button[kind="secondary"] {{
+            background-color: rgba(30, 41, 59, 0.72) !important;
+            background-image: linear-gradient(90deg, rgba(99, 102, 241, 0.85), rgba(59, 130, 246, 0.85)) !important;
+            background-size: 0% 100% !important;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
             color: #e2e8f0 !important;
         }}
-        .stButton > button[kind="secondary"]:hover {{
-            border-color: rgba(129, 140, 248, 0.5) !important;
-            background: rgba(30, 41, 59, 0.92) !important;
+        .stButton > button[kind="secondary"]:hover,
+        [data-testid="stFormSubmitButton"] > button[kind="secondary"]:hover {{
+            border-color: rgba(129, 140, 248, 0.55) !important;
+            background-color: rgba(30, 41, 59, 0.92) !important;
+        }}
+        .stButton > button[kind="primary"]:active,
+        [data-testid="stFormSubmitButton"] > button[kind="primary"]:active {{
+            background-size: 100% 100%, 100% 100% !important;
+            transition: background-size 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s ease, box-shadow 0.2s ease !important;
+            transform: scale(0.97) !important;
+            box-shadow: 0 0 24px rgba(59, 130, 246, 0.75) !important;
+        }}
+        .stButton > button[kind="secondary"]:active,
+        [data-testid="stFormSubmitButton"] > button[kind="secondary"]:active {{
+            background-size: 100% 100% !important;
+            transition: background-size 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s ease, box-shadow 0.2s ease !important;
+            transform: scale(0.97) !important;
+            color: #ffffff !important;
+            border-color: rgba(129, 140, 248, 0.85) !important;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.65) !important;
         }}
 
         /* Status pills */

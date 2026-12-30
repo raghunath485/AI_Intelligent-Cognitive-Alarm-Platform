@@ -74,10 +74,10 @@ NAV_PAGES = [
 PAGE_BACKGROUNDS = {
     "Auth": "https://images.unsplash.com/photo-1791960466942-a056e967961a?auto=format&fit=crop&w=1600&q=80",
     "Dashboard": "https://images.unsplash.com/photo-1769762831308-bd5e5248de3b?auto=format&fit=crop&w=1600&q=80",
-    "Alarms": "https://images.unsplash.com/photo-1541480601022-2308c0f02487?auto=format&fit=crop&w=1600&q=80",
+    "Alarms": "https://images.unsplash.com/photo-1505995608023-90f49b0e461a?auto=format&fit=crop&w=1600&q=80",
     "Cognitive Challenge": "https://images.unsplash.com/photo-1767727239153-8bf7f6be90e6?auto=format&fit=crop&w=1600&q=80",
-    "Morning Habits": "https://images.unsplash.com/photo-1494390248081-4e521a5940db?auto=format&fit=crop&w=1600&q=80",
-    "Analytics & Achievements": "https://images.unsplash.com/photo-1749527834495-ff6be501afed?auto=format&fit=crop&w=1600&q=80",
+    "Morning Habits": "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=1600&q=80",
+    "Analytics & Achievements": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80",
 }
 ACHIEVEMENT_DEFS = [
     ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "", 1),
@@ -147,11 +147,11 @@ def apply_page_theme(page_name: str) -> None:
             gap: 0.65rem;
         }}
         .ws-brand-mark {{
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 999px;
-            background: linear-gradient(135deg, #818cf8, #c084fc);
-            box-shadow: 0 0 12px rgba(129, 140, 248, 0.8);
+            background: linear-gradient(135deg, #ff3b6b, #22c55e, #3b82f6);
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.85);
         }}
         .ws-brand-name {{
             font-size: 1.15rem;

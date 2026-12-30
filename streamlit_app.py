@@ -38,7 +38,6 @@ from backend.models import (  # noqa: E402
 
 st.set_page_config(
     page_title="Wellspring — Cognitive Alarm Platform",
-    page_icon="⏰",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -66,10 +65,10 @@ CHALLENGE_TYPES = ["random", "math", "logic", "memory", "word", "pattern", "ridd
 DIFFICULTIES = ["beginner", "easy", "medium", "hard", "expert"]
 REPEAT_PRESETS = ["Daily", "Mon-Fri", "Weekends", "Once"]
 ACHIEVEMENT_DEFS = [
-    ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "🌅", 1),
-    ("five_solves", "Sharp Mind", "Complete 5 cognitive challenges.", "🧠", 5),
-    ("fast_solver", "Lightning Reflex", "Solve a challenge in under 10 seconds.", "⚡", 1),
-    ("high_scorer", "Century Club", "Score 90+ on a cognitive challenge.", "🏆", 1),
+    ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "", 1),
+    ("five_solves", "Sharp Mind", "Complete 5 cognitive challenges.", "", 5),
+    ("fast_solver", "Lightning Reflex", "Solve a challenge in under 10 seconds.", "", 1),
+    ("high_scorer", "Century Club", "Score 90+ on a cognitive challenge.", "", 1),
 ]
 
 
@@ -109,14 +108,14 @@ def _unlock_achievements(db, user_id: int, solved_count: int, elapsed: float, sc
                     unlocked_at=datetime.now(timezone.utc),
                 )
             )
-            newly_unlocked.append(f"{icon} {title}")
+            newly_unlocked.append(title)
     if newly_unlocked:
         db.commit()
     return newly_unlocked
 
 
 def render_auth_page() -> None:
-    st.title("⏰ Wellspring — Cognitive Alarm Platform")
+    st.title("Wellspring — Cognitive Alarm Platform")
     st.caption("Wake up sharper with AI-powered cognitive challenges, smart alarms, and habit tracking.")
 
     col_left, col_right = st.columns([1.2, 1], gap="large")
@@ -232,10 +231,10 @@ def render_dashboard(user_id: int) -> None:
             st.info("No alarms yet. Create one in the **Alarms** tab.")
         else:
             for alarm in alarms:
-                status_icon = "🟢" if alarm.is_active else "⚪"
+                status_label = "[Active]" if alarm.is_active else "[Inactive]"
                 with st.container(border=True):
                     top_a, top_b = st.columns([3, 1])
-                    top_a.markdown(f"**{status_icon} {alarm.title}** — `{alarm.alarm_time.strftime('%H:%M')}` ({alarm.repeat_days})")
+                    top_a.markdown(f"**{status_label} {alarm.title}** — `{alarm.alarm_time.strftime('%H:%M')}` ({alarm.repeat_days})")
                     top_a.caption(f"Challenge: `{alarm.challenge}` · Difficulty: `{alarm.difficulty_level}`")
                     if top_b.button("Wake Test", key=f"dash_wake_{alarm.id}", use_container_width=True):
                         st.session_state["active_challenge"] = generate_cognitive_challenge(alarm.challenge, alarm.difficulty_level)
@@ -265,7 +264,7 @@ def render_dashboard(user_id: int) -> None:
 def render_alarms(user_id: int) -> None:
     st.header("Smart Alarms")
 
-    with st.expander("➕ Create New Alarm", expanded=False):
+    with st.expander("Create New Alarm", expanded=False):
         with st.form("create_alarm_form"):
             c1, c2 = st.columns(2)
             title = c1.text_input("Alarm Title", value="Morning Wake-Up")
@@ -307,7 +306,7 @@ def render_alarms(user_id: int) -> None:
     for alarm in alarms:
         with st.container(border=True):
             col1, col2, col3, col4 = st.columns([3, 1.2, 1.2, 1])
-            col1.markdown(f"### ⏰ {alarm.alarm_time.strftime('%H:%M')} — {alarm.title}")
+            col1.markdown(f"### {alarm.alarm_time.strftime('%H:%M')} — {alarm.title}")
             col1.caption(
                 f"Repeat: `{alarm.repeat_days}` · Challenge: `{alarm.challenge}` "
                 f"(`{alarm.difficulty_level}`) · Snooze: {'On' if alarm.snooze_enabled else 'Off'}"
@@ -368,7 +367,7 @@ def render_challenge(user_id: int) -> None:
         return
 
     with st.container(border=True):
-        st.subheader(f"🧩 {challenge.title} ({challenge.difficulty.title()})")
+        st.subheader(f"{challenge.title} ({challenge.difficulty.title()})")
         st.caption(challenge.instructions)
         st.markdown(f"#### {challenge.question}")
         if challenge.hint:
@@ -454,8 +453,8 @@ def render_habits(user_id: int) -> None:
     for habit in habits:
         with st.container(border=True):
             c1, c2, c3 = st.columns([4, 1.2, 1])
-            icon = "✅" if habit.completed else "⬜"
-            c1.markdown(f"**{icon} {habit.habit_name}**")
+            status_tag = "[Done]" if habit.completed else "[Todo]"
+            c1.markdown(f"**{status_tag} {habit.habit_name}**")
             btn_text = "Undo" if habit.completed else "Complete"
             if c2.button(btn_text, key=f"hab_toggle_{habit.id}", use_container_width=True):
                 with get_db_session() as db:
@@ -508,7 +507,7 @@ def render_analytics(user_id: int) -> None:
     for col, (key, title, desc, icon, _) in zip(cols, ACHIEVEMENT_DEFS):
         is_unlocked = key in unlocked
         with col.container(border=True):
-            st.markdown(f"### {icon if is_unlocked else '🔒'} {title}")
+            st.markdown(f"### {title}")
             st.caption(desc)
             st.markdown("**Unlocked**" if is_unlocked else "*Locked*")
 
@@ -520,7 +519,7 @@ def main() -> None:
 
     user_id = st.session_state["user_id"]
     with st.sidebar:
-        st.title("⏰ Wellspring")
+        st.title("Wellspring")
         st.caption(f"Signed in as **{st.session_state['user_name']}**")
         pages = ["Dashboard", "Alarms", "Cognitive Challenge", "Morning Habits", "Analytics & Achievements"]
         default_idx = pages.index(st.session_state.get("nav_page", "Dashboard")) if st.session_state.get("nav_page") in pages else 0

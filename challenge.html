@@ -344,7 +344,7 @@
   <!-- Badges -->
   <div class="badge-row">
     <span class="badge badge-type" id="badgeType">
-      <span>⬛</span> <span id="typeLabel">Math Problems</span>
+      <span></span> <span id="typeLabel">Math Problems</span>
     </span>
     <span class="badge badge-diff" id="badgeDiff">Medium</span>
   </div>
@@ -369,36 +369,36 @@
 
     <!-- Dismissed screen (hidden until 3 correct) -->
     <div class="dismissed-screen" id="dismissedScreen">
-      <div class="check">✅</div>
+      <div class="check"></div>
       <h2>Alarm Dismissed!</h2>
       <p>Challenge verified! Rate your alertness level below:</p>
 
       <!-- Wakefulness Assessment 1-5 Scale -->
       <div class="wakefulness-container" id="wakefulnessContainer">
-        <div class="wakefulness-title">🧠 Wakefulness Assessment (Scale 1 to 5)</div>
+        <div class="wakefulness-title">Wakefulness Assessment (Scale 1 to 5)</div>
         <div class="wakefulness-buttons">
           <button class="wake-btn" onclick="submitWakefulness(1, this)">
-            <span class="wake-emoji">😴</span>
+            <span class="wake-emoji"></span>
             <span class="wake-num">1</span>
             <span class="wake-label">Very Drowsy</span>
           </button>
           <button class="wake-btn" onclick="submitWakefulness(2, this)">
-            <span class="wake-emoji">🥱</span>
+            <span class="wake-emoji"></span>
             <span class="wake-num">2</span>
             <span class="wake-label">Sleepy</span>
           </button>
           <button class="wake-btn" onclick="submitWakefulness(3, this)">
-            <span class="wake-emoji">😐</span>
+            <span class="wake-emoji"></span>
             <span class="wake-num">3</span>
             <span class="wake-label">Moderate</span>
           </button>
           <button class="wake-btn" onclick="submitWakefulness(4, this)">
-            <span class="wake-emoji">🙂</span>
+            <span class="wake-emoji"></span>
             <span class="wake-num">4</span>
             <span class="wake-label">Alert</span>
           </button>
           <button class="wake-btn" onclick="submitWakefulness(5, this)">
-            <span class="wake-emoji">⚡</span>
+            <span class="wake-emoji"></span>
             <span class="wake-num">5</span>
             <span class="wake-label">Energized</span>
           </button>
@@ -439,11 +439,11 @@ const typeLabels = {
   word: 'Word Games', pattern: 'Pattern Recognition', riddle: 'Riddles', quiz: 'Quick Quizzes'
 };
 const typeIcons = {
-  math: '🔢', logic: '🧩', memory: '🧠', word: '📝', pattern: '🔷', riddle: '🤔', quiz: '❓'
+  math: '', logic: '', memory: '', word: '', pattern: '', riddle: '', quiz: ''
 };
 
 document.getElementById('typeLabel').textContent = typeLabels[challengeType] || challengeType;
-document.querySelector('#badgeType span').textContent = typeIcons[challengeType] || '⬛';
+document.querySelector('#badgeType span').textContent = typeIcons[challengeType] || '';
 document.getElementById('badgeDiff').textContent =
   difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
 
@@ -485,7 +485,7 @@ async function loadChallenge() {
     startTimer(currentChallenge.time_limit || 45);
   } catch {
     document.getElementById('challengeContent').innerHTML =
-      '<div class="loading-text">⚠️ Cannot connect to server.</div>';
+      '<div class="loading-text">Cannot connect to server.</div>';
   }
 }
 
@@ -508,7 +508,7 @@ function renderChallenge(c) {
 
   document.getElementById('challengeContent').innerHTML = `
     <div class="question-text" id="questionText">${c.question}</div>
-    <div class="timer-row ok" id="timerRow">⏳ ${c.time_limit || 45}s remaining</div>
+    <div class="timer-row ok" id="timerRow">${c.time_limit || 45}s remaining</div>
     ${answerHtml}
     <div class="result-feedback" id="resultFeedback"></div>
     <button class="btn-submit" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
@@ -581,7 +581,7 @@ async function submitAnswer() {
 
     if (data.success) {
       feedback.className = 'result-feedback success';
-      feedback.textContent = '✅ Correct! ' + data.message;
+      feedback.textContent = 'Correct! ' + data.message;
       correctStreak++;
       updateProgress();
 
@@ -596,7 +596,7 @@ async function submitAnswer() {
       }
     } else {
       feedback.className = 'result-feedback fail';
-      feedback.textContent = '❌ Wrong! ' + data.message;
+      feedback.textContent = 'Wrong! ' + data.message;
       correctStreak = 0;   // reset streak
       updateProgress();
       setTimeout(loadChallenge, 1800);
@@ -645,7 +645,7 @@ async function submitWakefulness(score, btnElement) {
     if (statusEl) {
       if (data.success) {
         statusEl.style.color = 'var(--success)';
-        statusEl.textContent = `✅ Saved! Rated ${score}/5 — ${data.label}`;
+        statusEl.textContent = `Saved! Rated ${score}/5 — ${data.label}`;
       } else {
         statusEl.style.color = 'var(--danger)';
         statusEl.textContent = 'Could not record rating.';
@@ -679,7 +679,7 @@ function stopTimer() {
 function updateTimerUI() {
   const row = document.getElementById('timerRow');
   if (!row) return;
-  row.textContent = `⏳ ${timeLeft}s remaining`;
+  row.textContent = `${timeLeft}s remaining`;
   row.className   = `timer-row ${timeLeft <= 10 ? 'danger' : timeLeft <= 20 ? '' : 'ok'}`;
 }
 
@@ -688,7 +688,7 @@ function timeExpired() {
   if (fb) {
     fb.style.display = 'block';
     fb.className = 'result-feedback fail';
-    fb.textContent = `⏰ Time\'s up! Answer was: ${currentChallenge?.answer_key || ''}`;
+    fb.textContent = `Time\'s up! Answer was: ${currentChallenge?.answer_key || ''}`;
   }
   const sb = document.getElementById('submitBtn');
   if (sb) sb.disabled = true;

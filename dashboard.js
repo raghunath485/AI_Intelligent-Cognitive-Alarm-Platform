@@ -1059,7 +1059,7 @@ function renderMyAlarms(filter = currentAlarmFilter) {
 
         <div class="alarm-card-controls">
           <button type="button" class="btn-test-challenge" onclick="testMyAlarmCard(${alarm.id})" title="Test Cognitive Challenge">
-            🧠 Test Challenge
+            Test Challenge
           </button>
 
           <button type="button" class="btn-icon-box" onclick="editMyAlarmCard(${alarm.id})" title="Edit Alarm">
@@ -1151,7 +1151,7 @@ async function openChallengeModal(type = 'math', diff = 'medium', title = 'Cogni
 
   if (progText) progText.textContent = `QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
   if (progPct) progPct.textContent = `${Math.round((cmCurrentCorrect / cmRequiredQuestions) * 100)}% SOLVED`;
-  if (submitBtn) submitBtn.textContent = `🔓 SOLVE QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
+  if (submitBtn) submitBtn.textContent = `SOLVE QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
 
   document.getElementById('cm-challenge-body').style.display = 'block';
   document.getElementById('cm-success-body').style.display = 'none';
@@ -1239,7 +1239,7 @@ function renderCMChallenge() {
   }
 
   if (cmCurrentChallenge.hint) {
-    hintDiv.textContent = `💡 Hint: ${cmCurrentChallenge.hint}`;
+    hintDiv.textContent = `Hint: ${cmCurrentChallenge.hint}`;
     hintDiv.style.display = 'block';
   } else {
     hintDiv.style.display = 'none';
@@ -1253,19 +1253,19 @@ function startCMTimer(seconds) {
   if (cmTimerInterval) clearInterval(cmTimerInterval);
   cmTimeLeft = seconds;
   const display = document.getElementById('cm-timer-display');
-  display.textContent = `⏳ ${cmTimeLeft}s remaining`;
+  display.textContent = `${cmTimeLeft}s remaining`;
   
   cmTimerInterval = setInterval(() => {
     cmTimeLeft--;
-    display.textContent = `⏳ ${cmTimeLeft}s remaining`;
+    display.textContent = `${cmTimeLeft}s remaining`;
     if (cmTimeLeft <= 0) {
       clearInterval(cmTimerInterval);
-      display.textContent = `⏰ Time's up!`;
+      display.textContent = `Time's up!`;
       const fb = document.getElementById('cm-feedback');
       fb.style.display = 'block';
       fb.style.background = '#fef2f2';
       fb.style.color = '#dc2626';
-      fb.textContent = `⏰ Time expired! Answer was: ${cmCurrentChallenge?.answer_key || ''}. Loading next question...`;
+      fb.textContent = `Time expired! Answer was: ${cmCurrentChallenge?.answer_key || ''}. Loading next question...`;
       setTimeout(() => {
         openChallengeModal(cmCurrentType, cmCurrentDiff, cmCurrentTitle, cmRequiredQuestions, true);
       }, 1600);
@@ -1323,7 +1323,7 @@ async function submitChallengeModalAnswer() {
       fb.style.color = '#16a34a';
 
       if (cmCurrentCorrect < cmRequiredQuestions) {
-        fb.textContent = `✅ Correct! Question ${cmCurrentCorrect} of ${cmRequiredQuestions} solved. Loading next question...`;
+        fb.textContent = `Correct! Question ${cmCurrentCorrect} of ${cmRequiredQuestions} solved. Loading next question...`;
         
         const progText = document.getElementById('cm-progress-text');
         const progPct = document.getElementById('cm-progress-pct');
@@ -1331,14 +1331,14 @@ async function submitChallengeModalAnswer() {
 
         if (progText) progText.textContent = `QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
         if (progPct) progPct.textContent = `${Math.round((cmCurrentCorrect / cmRequiredQuestions) * 100)}% SOLVED`;
-        if (submitBtn) submitBtn.textContent = `🔓 SOLVE QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
+        if (submitBtn) submitBtn.textContent = `SOLVE QUESTION ${cmCurrentCorrect + 1} OF ${cmRequiredQuestions}`;
 
         setTimeout(() => {
           openChallengeModal(cmCurrentType, cmCurrentDiff, cmCurrentTitle, cmRequiredQuestions, true);
         }, 1200);
 
       } else {
-        fb.textContent = `🎉 All ${cmRequiredQuestions} questions answered correctly! Challenge Completed.`;
+        fb.textContent = `All ${cmRequiredQuestions} questions answered correctly! Challenge Completed.`;
         setTimeout(() => {
           document.getElementById('cm-challenge-body').style.display = 'none';
           document.getElementById('cm-success-body').style.display = 'flex';
@@ -1354,7 +1354,7 @@ async function submitChallengeModalAnswer() {
     } else {
       fb.style.background = '#fef2f2';
       fb.style.color = '#dc2626';
-      fb.textContent = `❌ ${data.message}. Loading next question...`;
+      fb.textContent = `${data.message}. Loading next question...`;
       
       // Load next question on wrong answer
       setTimeout(() => {
@@ -1508,7 +1508,7 @@ async function loadCognitivePerformance() {
       if (sleepDur) sleepDur.textContent = data.wakeup_stats.avg_sleep_duration;
       if (wakefulness) {
         const score = data.wakeup_stats.avg_wakefulness_score || 4.0;
-        const label = data.wakeup_stats.wakefulness_label || 'Mostly Alert 🙂';
+        const label = data.wakeup_stats.wakefulness_label || 'Mostly Alert ';
         wakefulness.textContent = `${score} / 5 — ${label}`;
       }
     }
@@ -1666,7 +1666,7 @@ async function loadBehavioralAnalytics() {
       if (listContainer) {
         listContainer.innerHTML = data.behavioral_nudges.map(nudge => `
           <div style="background:#ffffff;border:1px solid #e0f2fe;border-radius:10px;padding:10px 14px;font-size:0.83rem;color:#0f172a;display:flex;align-items:center;gap:10px;">
-            <span style="color:#0284c7;font-weight:700;font-size:1.1rem;">⚡</span>
+            <span style="color:#0284c7;font-weight:700;font-size:1.1rem;"></span>
             <span>${nudge}</span>
           </div>
         `).join('');
@@ -1956,7 +1956,7 @@ function triggerActiveAlarm(alarm) {
 
   const startBtn = document.getElementById('at-start-challenge-btn');
   if (startBtn) {
-    startBtn.textContent = `🚀 START CHALLENGE (${activeAlarmRequiredQuestions} QUESTION${activeAlarmRequiredQuestions > 1 ? 'S' : ''})`;
+    startBtn.textContent = `START CHALLENGE (${activeAlarmRequiredQuestions} QUESTION${activeAlarmRequiredQuestions > 1 ? 'S' : ''})`;
   }
 
   const qProgressBadge = document.getElementById('at-badge-qprogress');
@@ -1988,7 +1988,7 @@ function setAtQuestionCount(count, btn) {
 
   const startBtn = document.getElementById('at-start-challenge-btn');
   if (startBtn) {
-    startBtn.textContent = `🚀 START CHALLENGE (${count} QUESTION${count > 1 ? 'S' : ''})`;
+    startBtn.textContent = `START CHALLENGE (${count} QUESTION${count > 1 ? 'S' : ''})`;
   }
   const qProgressBadge = document.getElementById('at-badge-qprogress');
   if (qProgressBadge) {
@@ -2010,8 +2010,8 @@ function changeAtActiveQuestions(val) {
 
   if (qProgressBadge) qProgressBadge.textContent = `Question ${activeAlarmCurrentCorrect + 1} of ${activeAlarmRequiredQuestions}`;
   if (cardHeaderTitle) cardHeaderTitle.textContent = `COGNITIVE DISMISSAL REQUIRED (${activeAlarmCurrentCorrect}/${activeAlarmRequiredQuestions} SOLVED)`;
-  if (progressBanner) progressBanner.textContent = `🔒 Snooze is locked! Solve all ${activeAlarmRequiredQuestions} question(s) correctly to unlock Snooze.`;
-  if (submitBtn) submitBtn.textContent = `🔓 SOLVE QUESTION ${activeAlarmCurrentCorrect + 1} OF ${activeAlarmRequiredQuestions}`;
+  if (progressBanner) progressBanner.textContent = `Snooze is locked! Solve all ${activeAlarmRequiredQuestions} question(s) correctly to unlock Snooze.`;
+  if (submitBtn) submitBtn.textContent = `SOLVE QUESTION ${activeAlarmCurrentCorrect + 1} OF ${activeAlarmRequiredQuestions}`;
 }
 
 function startActiveAlarmChallengeSequence() {
@@ -2027,8 +2027,8 @@ function startActiveAlarmChallengeSequence() {
 
   if (qProgressBadge) qProgressBadge.textContent = `Question 1 of ${activeAlarmRequiredQuestions}`;
   if (cardHeaderTitle) cardHeaderTitle.textContent = `COGNITIVE DISMISSAL REQUIRED (0/${activeAlarmRequiredQuestions} SOLVED)`;
-  if (progressBanner) progressBanner.textContent = `🔒 Snooze is locked! Solve all ${activeAlarmRequiredQuestions} question(s) correctly to unlock Snooze.`;
-  if (submitBtn) submitBtn.textContent = `🔓 SOLVE QUESTION 1 OF ${activeAlarmRequiredQuestions}`;
+  if (progressBanner) progressBanner.textContent = `Snooze is locked! Solve all ${activeAlarmRequiredQuestions} question(s) correctly to unlock Snooze.`;
+  if (submitBtn) submitBtn.textContent = `SOLVE QUESTION 1 OF ${activeAlarmRequiredQuestions}`;
 
   activeAlarmCurrentCorrect = 0;
   loadActiveAlarmChallenge(currentActiveAlarm ? currentActiveAlarm.challenge : 'math', currentActiveAlarm ? currentActiveAlarm.difficulty_level : 'medium');
@@ -2108,7 +2108,7 @@ function startActiveAlarmTimer(seconds) {
 
   activeAlarmTimer = setInterval(() => {
     activeAlarmSecondsLeft--;
-    if (timerDisp) timerDisp.textContent = `⏳ ${activeAlarmSecondsLeft}s`;
+    if (timerDisp) timerDisp.textContent = `${activeAlarmSecondsLeft}s`;
 
     if (activeAlarmSecondsLeft <= 0) {
       clearInterval(activeAlarmTimer);
@@ -2181,7 +2181,7 @@ async function submitActiveAlarmAnswer() {
         fbBox.style.display = 'block';
         fbBox.style.background = '#dcfce7';
         fbBox.style.color = '#15803d';
-        fbBox.textContent = `✅ Correct! Question ${activeAlarmCurrentCorrect} of ${activeAlarmRequiredQuestions} solved. Loading next question...`;
+        fbBox.textContent = `Correct! Question ${activeAlarmCurrentCorrect} of ${activeAlarmRequiredQuestions} solved. Loading next question...`;
       }
 
       const qProgressBadge = document.getElementById('at-badge-qprogress');
@@ -2194,7 +2194,7 @@ async function submitActiveAlarmAnswer() {
       }
       const submitBtn = document.getElementById('at-submit-btn');
       if (submitBtn) {
-        submitBtn.textContent = `🔓 SOLVE QUESTION ${activeAlarmCurrentCorrect + 1} OF ${activeAlarmRequiredQuestions}`;
+        submitBtn.textContent = `SOLVE QUESTION ${activeAlarmCurrentCorrect + 1} OF ${activeAlarmRequiredQuestions}`;
       }
 
       selectedActiveAlarmAnswer = '';
@@ -2218,7 +2218,7 @@ async function submitActiveAlarmAnswer() {
       document.getElementById('at-challenge-section').style.display = 'none';
       document.getElementById('at-success-section').style.display = 'block';
       const successMsg = document.getElementById('at-success-msg');
-      if (successMsg) successMsg.textContent = `🎉 All ${activeAlarmRequiredQuestions} questions answered correctly! Snooze & Dismiss are now unlocked.`;
+      if (successMsg) successMsg.textContent = `All ${activeAlarmRequiredQuestions} questions answered correctly! Snooze & Dismiss are now unlocked.`;
       const statusEl = document.getElementById('at-wake-status');
       if (statusEl) {
         statusEl.style.color = '#64748b';
@@ -2233,7 +2233,7 @@ async function submitActiveAlarmAnswer() {
       fbBox.style.display = 'block';
       fbBox.style.background = '#fef2f2';
       fbBox.style.color = '#dc2626';
-      fbBox.textContent = `❌ ${verifyRes.message}. Loading next question...`;
+      fbBox.textContent = `${verifyRes.message}. Loading next question...`;
     }
     selectedActiveAlarmAnswer = '';
     setTimeout(() => {
@@ -2287,7 +2287,7 @@ async function submitModalWakefulness(score, btnElement, statusId = 'cm-wake-sta
     if (statusEl) {
       if (data.success) {
         statusEl.style.color = '#16a34a';
-        statusEl.textContent = `✅ Saved! Rated ${score}/5 — ${data.label}`;
+        statusEl.textContent = `Saved! Rated ${score}/5 — ${data.label}`;
         setTimeout(() => loadCognitivePerformance(), 400);
       } else {
         statusEl.style.color = '#dc2626';
@@ -2777,47 +2777,47 @@ async function loadRecommendations() {
       recommendations: [
         {
           pillar: "Sleep Improvement",
-          pillar_icon: "🌙",
+          pillar_icon: "",
           items: [{
             title: "Set Your First Alarm",
             body: "Set an alarm with a cognitive challenge to start tracking your sleep routine and build your wake-up score.",
-            icon: "🌙", priority: "🟡 Suggested", action: "Set Alarm"
+            icon: "", priority: "Suggested", action: "Set Alarm"
           }]
         },
         {
           pillar: "Wake-up Optimisation",
-          pillar_icon: "⏱️",
+          pillar_icon: "",
           items: [{
             title: "Track Your Wake-up Pattern",
             body: "Dismiss your first few alarms so the system can detect your wake-up consistency and recommend the ideal window.",
-            icon: "🌅", priority: "🟡 Suggested", action: "Dismiss First Alarm"
+            icon: "", priority: "Suggested", action: "Dismiss First Alarm"
           }]
         },
         {
           pillar: "Habit Improvement",
-          pillar_icon: "📋",
+          pillar_icon: "",
           items: [{
             title: "Log Your First Habit",
             body: "Start tracking daily habits — even one logged habit per day builds the consistency data needed to generate personalised guidance.",
-            icon: "📋", priority: "🟡 Suggested", action: "Log a Habit"
+            icon: "", priority: "Suggested", action: "Log a Habit"
           }]
         },
         {
           pillar: "Productivity",
-          pillar_icon: "🚀",
+          pillar_icon: "",
           items: [{
             title: "Complete Your First Challenge",
             body: "Solve an alarm challenge to activate your productivity score. Even one session generates your first baseline data point.",
-            icon: "🚀", priority: "🟡 Suggested", action: "Start Challenge"
+            icon: "", priority: "Suggested", action: "Start Challenge"
           }]
         },
         {
           pillar: "Personalised Challenge",
-          pillar_icon: "🧠",
+          pillar_icon: "",
           items: [{
             title: "Try a Math Warm-up",
             body: "Math Problems are the best starting point — they activate prefrontal cortex engagement fastest after waking. Start with Beginner difficulty.",
-            icon: "🧩", priority: "🟡 Suggested", action: "Start Math Challenge"
+            icon: "", priority: "Suggested", action: "Start Math Challenge"
           }]
         }
       ]
@@ -2891,9 +2891,9 @@ async function loadRecommendations() {
     const itemsHTML = (pillar.items || []).map(item => `
       <div class="rec-item">
         <div class="rec-item-top">
-          <span class="rec-item-icon">${item.icon || '💡'}</span>
+          <span class="rec-item-icon">${item.icon || ''}</span>
           <span class="rec-item-title">${item.title}</span>
-          <span class="rec-priority-badge ${priorityClass(item.priority || '')}">${item.priority || '🟡 Suggested'}</span>
+          <span class="rec-priority-badge ${priorityClass(item.priority || '')}">${item.priority || 'Suggested'}</span>
         </div>
         <p class="rec-item-body">${item.body}</p>
         <button class="rec-item-action" type="button" ${actionHandler(item.action)}>
@@ -2909,7 +2909,7 @@ async function loadRecommendations() {
     return `
       <div class="rec-pillar-card">
         <div class="rec-pillar-head">
-          <span class="rec-pillar-emoji">${pillar.pillar_icon || '💡'}</span>
+          <span class="rec-pillar-emoji">${pillar.pillar_icon || ''}</span>
           <span class="rec-pillar-name">${pillar.pillar}</span>
         </div>
         ${itemsHTML}
@@ -2921,7 +2921,7 @@ async function loadRecommendations() {
   const highCount = data.high_priority_count || 0;
   if (chipEl) {
     if (highCount > 0) {
-      chipEl.textContent = `🔴 ${highCount} High Priority`;
+      chipEl.textContent = `${highCount} High Priority`;
       chipEl.style.display = 'inline-flex';
     } else {
       chipEl.style.display = 'none';
@@ -3347,7 +3347,7 @@ async function loadAdminReports() {
   const statusStyle = {
     healthy: { bg: '#dcfce7', color: '#15803d', label: '● Healthy' },
     good:    { bg: '#dcfce7', color: '#15803d', label: '● Good'    },
-    warning: { bg: '#fef9c3', color: '#b45309', label: '⚠ Warning' },
+    warning: { bg: '#fef9c3', color: '#b45309', label: 'Warning' },
     low:     { bg: '#fee2e2', color: '#b91c1c', label: '↓ Low'     },
     empty:   { bg: '#f1f5f9', color: '#64748b', label: '○ No Data' },
   };
@@ -3446,11 +3446,11 @@ async function loadAdminRecLog() {
       return;
     }
 
-    const typeIcon = { success: '✅', warning: '⚠️' };
+    const typeIcon = { success: '', warning: '' };
     logEl.innerHTML = events.map(e => `
       <div class="rec-log-item">
         <span class="timestamp">${e.time}</span>
-        <span class="log-text">${typeIcon[e.type] || '📌'} ${e.message}</span>
+        <span class="log-text">${typeIcon[e.type] || ''} ${e.message}</span>
       </div>`).join('');
 
   } catch {
@@ -3529,7 +3529,7 @@ async function loadNotifications() {
     const listEl = document.getElementById('notif-list');
     if (listEl && !listEl.innerHTML.includes('notif-item')) {
       listEl.innerHTML = `<div class="notif-empty">
-        <div style="font-size:2rem;margin-bottom:8px;">🔌</div>
+        <div style="font-size:2rem;margin-bottom:8px;"></div>
         Start the backend to load your notifications.
       </div>`;
     }
@@ -3595,7 +3595,7 @@ function renderNotifList(filter) {
 
   if (!filtered.length) {
     listEl.innerHTML = `<div class="notif-empty">
-      <div style="font-size:2rem;margin-bottom:8px;">${filter === 'all' ? '🔔' : '✅'}</div>
+      <div style="font-size:2rem;margin-bottom:8px;">${filter === 'all' ? '' : ''}</div>
       ${filter === 'all' ? 'No notifications right now.' : `No ${filter} notifications.`}
     </div>`;
     return;
@@ -3730,11 +3730,11 @@ async function sendAdminAnnouncement() {
   const title    = document.getElementById('admin-announce-title')?.value.trim();
   const body     = document.getElementById('admin-announce-body')?.value.trim();
   const priority = document.getElementById('admin-announce-priority')?.value || 'normal';
-  const icon     = document.getElementById('admin-announce-icon')?.value || '📢';
+  const icon     = document.getElementById('admin-announce-icon')?.value || '';
   const statusEl = document.getElementById('admin-announce-status');
 
   if (!title || !body) {
-    if (statusEl) { statusEl.textContent = '⚠️ Please fill in both title and message.'; statusEl.style.color = '#b45309'; }
+    if (statusEl) { statusEl.textContent = 'Please fill in both title and message.'; statusEl.style.color = '#b45309'; }
     return;
   }
 
@@ -3754,7 +3754,7 @@ async function sendAdminAnnouncement() {
     if (titleEl) titleEl.value = '';
     if (bodyEl)  bodyEl.value  = '';
 
-    if (statusEl) { statusEl.textContent = '✅ Announcement sent to all users!'; statusEl.style.color = '#16a34a'; }
+    if (statusEl) { statusEl.textContent = 'Announcement sent to all users!'; statusEl.style.color = '#16a34a'; }
 
     // Refresh notification bell to show the new announcement
     setTimeout(() => {
@@ -3763,7 +3763,7 @@ async function sendAdminAnnouncement() {
     }, 2500);
 
   } catch {
-    if (statusEl) { statusEl.textContent = '❌ Failed — make sure backend is running.'; statusEl.style.color = '#dc2626'; }
+    if (statusEl) { statusEl.textContent = 'Failed — make sure backend is running.'; statusEl.style.color = '#dc2626'; }
   }
 }
 
@@ -3869,7 +3869,7 @@ async function loadReports() {
 
   } catch (e) {
     if (loadEl) loadEl.innerHTML = `
-      <div style="font-size:2rem;margin-bottom:10px;">🔌</div>
+      <div style="font-size:2rem;margin-bottom:10px;"></div>
       <div>Start the backend to load your reports.</div>
       <div style="font-size:0.8rem;margin-top:6px;color:#94a3b8;">${e.message}</div>`;
   }
@@ -3894,7 +3894,7 @@ async function exportReportExcel(reportType, btnEl) {
 
   if (btn) {
     btn._origText = btn.innerHTML;
-    btn.innerHTML = '⏳';
+    btn.innerHTML = '';
     btn.disabled  = true;
   }
 
@@ -3915,12 +3915,12 @@ async function exportReportExcel(reportType, btnEl) {
     URL.revokeObjectURL(url);
 
     if (btn) {
-      btn.innerHTML = '✓';
+      btn.innerHTML = '';
       btn.style.color       = '#16a34a';
       btn.style.borderColor = '#16a34a';
       btn.disabled = false;
       setTimeout(() => {
-        btn.innerHTML         = btn._origText || '⬇';
+        btn.innerHTML         = btn._origText || '';
         btn.style.color       = '';
         btn.style.borderColor = '';
       }, 2500);
@@ -3928,10 +3928,10 @@ async function exportReportExcel(reportType, btnEl) {
   } catch (err) {
     console.warn('Export failed:', err);
     if (btn) {
-      btn.innerHTML   = '✗ Failed';
+      btn.innerHTML   = 'Failed';
       btn.style.color = '#dc2626';
       btn.disabled    = false;
-      setTimeout(() => { btn.innerHTML = btn._origText || '⬇'; btn.style.color = ''; }, 3000);
+      setTimeout(() => { btn.innerHTML = btn._origText || ''; btn.style.color = ''; }, 3000);
     }
   }
 }
@@ -3943,7 +3943,7 @@ async function exportReportPDF() {
 
   if (btn) {
     btn._origHTML = btn.innerHTML;
-    btn.innerHTML = '⏳ Preparing...';
+    btn.innerHTML = 'Preparing...';
     btn.disabled  = true;
   }
 
@@ -3978,26 +3978,26 @@ async function exportReportPDF() {
   <div class="footer">Generated: ${data.generated_at} · Cognitive Alarm Platform</div>
   <br>
   <button onclick="window.print()" style="padding:10px 24px;background:#1e3a5f;color:#fff;border:none;border-radius:6px;font-size:14px;cursor:pointer;">
-    🖨️ Print / Save as PDF
+    Print / Save as PDF
   </button>
 </body>
 </html>`);
     win.document.close();
     if (btn) {
-      btn.innerHTML = '✓ Ready';
+      btn.innerHTML = 'Ready';
       btn.disabled = false;
     }
     setTimeout(() => {
-      if (btn) btn.innerHTML = btn._origHTML || '⬇ Export PDF';
+      if (btn) btn.innerHTML = btn._origHTML || 'Export PDF';
     }, 3000);
 
   } catch {
     if (btn) {
-      btn.innerHTML = '✗ Failed';
+      btn.innerHTML = 'Failed';
       btn.disabled = false;
     }
     setTimeout(() => {
-      if (btn) btn.innerHTML = btn._origHTML || '⬇ Export PDF';
+      if (btn) btn.innerHTML = btn._origHTML || 'Export PDF';
     }, 3000);
   }
 }
@@ -4009,7 +4009,7 @@ async function downloadAdminReport(reportType, btnEl) {
   const btn = btnEl || null;
   if (btn) {
     btn._origText = btn.textContent.trim();
-    btn.textContent = '⏳ Preparing...';
+    btn.textContent = 'Preparing...';
     btn.disabled    = true;
   }
 
@@ -4035,7 +4035,7 @@ async function downloadAdminReport(reportType, btnEl) {
 
     // Success feedback
     if (btn) {
-      btn.textContent       = '✓ Downloaded';
+      btn.textContent       = 'Downloaded';
       btn.style.color       = '#16a34a';
       btn.style.borderColor = '#16a34a';
       btn.disabled          = false;
@@ -4049,7 +4049,7 @@ async function downloadAdminReport(reportType, btnEl) {
   } catch (err) {
     console.warn('Admin report download failed:', err);
     if (btn) {
-      btn.textContent = '✗ Failed';
+      btn.textContent = 'Failed';
       btn.style.color = '#dc2626';
       btn.disabled    = false;
       setTimeout(() => {
@@ -4118,7 +4118,7 @@ function pnSelectUser(userId, userName) {
  */
 function pnTogglePreview() {
   const preview  = document.getElementById('pn-preview');
-  const icon     = document.getElementById('pn-icon-select')?.value  || '📬';
+  const icon     = document.getElementById('pn-icon-select')?.value  || '';
   const title    = document.getElementById('pn-title-input')?.value  || '—';
   const body     = document.getElementById('pn-body-input')?.value   || '—';
 
@@ -4137,7 +4137,7 @@ async function sendPersonalNotification() {
   const userId   = document.getElementById('pn-user-select')?.value;
   const type     = document.getElementById('pn-type-select')?.value     || 'announcement';
   const priority = document.getElementById('pn-priority-select')?.value || 'normal';
-  const icon     = document.getElementById('pn-icon-select')?.value     || '📬';
+  const icon     = document.getElementById('pn-icon-select')?.value     || '';
   const title    = document.getElementById('pn-title-input')?.value.trim();
   const body     = document.getElementById('pn-body-input')?.value.trim();
   const statusEl = document.getElementById('pn-send-status');
@@ -4145,17 +4145,17 @@ async function sendPersonalNotification() {
 
   // ── Validation ───────────────────────────────────────────
   if (!userId) {
-    pnSetStatus('⚠️ Please select a recipient.', 'warn'); return;
+    pnSetStatus('Please select a recipient.', 'warn'); return;
   }
   if (!title) {
-    pnSetStatus('⚠️ Please enter a notification title.', 'warn'); return;
+    pnSetStatus('Please enter a notification title.', 'warn'); return;
   }
   if (!body) {
-    pnSetStatus('⚠️ Please enter a message body.', 'warn'); return;
+    pnSetStatus('Please enter a message body.', 'warn'); return;
   }
 
   // ── Sending state ─────────────────────────────────────────
-  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏳ Sending…'; }
+  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
   pnSetStatus('', '');
 
   try {
@@ -4180,7 +4180,7 @@ async function sendPersonalNotification() {
     const data = await res.json();
 
     // ── Success ───────────────────────────────────────────
-    pnSetStatus(`✅ Notification sent to ${data.notification.target_name}!`, 'ok');
+    pnSetStatus(`Notification sent to ${data.notification.target_name}!`, 'ok');
 
     // Clear form
     document.getElementById('pn-title-input').value = '';
@@ -4192,7 +4192,7 @@ async function sendPersonalNotification() {
     loadPersonalNotifHistory();
 
   } catch (err) {
-    pnSetStatus(`❌ Failed: ${err.message}`, 'error');
+    pnSetStatus(`Failed: ${err.message}`, 'error');
     console.warn('sendPersonalNotification error:', err);
   } finally {
     if (sendBtn) {
@@ -4237,7 +4237,7 @@ async function loadPersonalNotifHistory() {
       return;
     }
 
-    const priorityDot = { high: '🔴', normal: '🟡', low: '🟢' };
+    const priorityDot = { high: '', normal: '', low: '' };
 
     listEl.innerHTML = notifs.map(n => `
       <div class="pn-history-row">
@@ -4245,7 +4245,7 @@ async function loadPersonalNotifHistory() {
         <div class="pn-hist-body">
           <div class="pn-hist-top">
             <strong class="pn-hist-title">${n.title}</strong>
-            <span class="pn-hist-priority">${priorityDot[n.priority] || '🟡'} ${n.priority}</span>
+            <span class="pn-hist-priority">${priorityDot[n.priority] || ''} ${n.priority}</span>
           </div>
           <div class="pn-hist-msg">${n.body}</div>
           <div class="pn-hist-meta">
@@ -4356,9 +4356,9 @@ function cdRenderClients(clients) {
 
   const wakeBadge = w =>
     w === null ? '—' :
-    w >= 4.5 ? `<span class="cd-wake-badge cd-wake-great">${w} ⚡</span>` :
-    w >= 3.5 ? `<span class="cd-wake-badge cd-wake-good">${w} 🙂</span>` :
-               `<span class="cd-wake-badge cd-wake-low">${w} 😴</span>`;
+    w >= 4.5 ? `<span class="cd-wake-badge cd-wake-great">${w} </span>` :
+    w >= 3.5 ? `<span class="cd-wake-badge cd-wake-good">${w} </span>` :
+               `<span class="cd-wake-badge cd-wake-low">${w} </span>`;
 
   listEl.innerHTML = clients.map(c => `
     <div class="cd-client-row" id="cd-row-${c.id}">
@@ -4483,11 +4483,11 @@ async function scheduleSession() {
   const notes      = notesEl?.value.trim() || '';
 
   // Validation
-  if (!clientId)  { cdSetSchedStatus('⚠️ Please select a client.', 'warn');  return; }
-  if (!date)      { cdSetSchedStatus('⚠️ Please pick a date.', 'warn');      return; }
-  if (!time)      { cdSetSchedStatus('⚠️ Please pick a time.', 'warn');      return; }
+  if (!clientId)  { cdSetSchedStatus('Please select a client.', 'warn');  return; }
+  if (!date)      { cdSetSchedStatus('Please pick a date.', 'warn');      return; }
+  if (!time)      { cdSetSchedStatus('Please pick a time.', 'warn');      return; }
 
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Booking…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Booking…'; }
   cdSetSchedStatus('', '');
 
   try {
@@ -4508,7 +4508,7 @@ async function scheduleSession() {
     const s    = data.session;
 
     cdSetSchedStatus(
-      `✅ Session booked with ${s.client_name} on ${s.date} at ${s.time} (${s.duration_min} min)`,
+      `Session booked with ${s.client_name} on ${s.date} at ${s.time} (${s.duration_min} min)`,
       'ok'
     );
 
@@ -4520,7 +4520,7 @@ async function scheduleSession() {
     await loadSessionHistory();
 
   } catch (err) {
-    cdSetSchedStatus(`❌ ${err.message}`, 'error');
+    cdSetSchedStatus(`${err.message}`, 'error');
     console.warn('scheduleSession error:', err);
   } finally {
     if (btn) {
@@ -4547,7 +4547,7 @@ async function loadSessionHistory() {
 
     // Surface auth / permission errors clearly
     if (res.status === 401 || res.status === 403) {
-      listEl.innerHTML = '<div class="cd-sessions-empty">⚠️ Permission denied. Make sure you are logged in as Wellness Coach.</div>';
+      listEl.innerHTML = '<div class="cd-sessions-empty">Permission denied. Make sure you are logged in as Wellness Coach.</div>';
       return;
     }
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4566,24 +4566,24 @@ async function loadSessionHistory() {
       cancelled:  'cd-sess-cancelled',
     };
     const statusLabel = {
-      scheduled: '🗓 Scheduled',
-      completed: '✅ Completed',
-      cancelled: '✗ Cancelled',
+      scheduled: 'Scheduled',
+      completed: 'Completed',
+      cancelled: 'Cancelled',
     };
 
     const topicIcon = {
-      'Cognitive Challenge Review':     '🧠',
-      'Progress & Goals Check-in':      '📊',
-      'Habit Building Strategy':        '📋',
-      'Sleep Pattern Analysis':         '🌙',
-      'Wakefulness & Energy Coaching':  '⚡',
-      'Difficulty Level Planning':      '🎯',
-      'General Check-in':               '💬',
+      'Cognitive Challenge Review':     '',
+      'Progress & Goals Check-in':      '',
+      'Habit Building Strategy':        '',
+      'Sleep Pattern Analysis':         '',
+      'Wakefulness & Energy Coaching':  '',
+      'Difficulty Level Planning':      '',
+      'General Check-in':               '',
     };
 
     listEl.innerHTML = sessions.map(s => `
       <div class="cd-sess-row ${statusCls[s.status] || ''}">
-        <div class="cd-sess-icon">${topicIcon[s.topic] || '💬'}</div>
+        <div class="cd-sess-icon">${topicIcon[s.topic] || ''}</div>
         <div class="cd-sess-body">
           <div class="cd-sess-top">
             <strong class="cd-sess-client">${s.client_name}</strong>
@@ -4591,16 +4591,16 @@ async function loadSessionHistory() {
             <span class="cd-sess-badge ${statusCls[s.status] || ''}">${statusLabel[s.status] || s.status}</span>
           </div>
           <div class="cd-sess-meta">
-            <span>📅 ${s.date} · ⏰ ${s.time} · ⌛ ${s.duration_min} min</span>
-            ${s.notes ? `<span class="cd-sess-notes">📝 ${s.notes}</span>` : ''}
+            <span>${s.date} · ${s.time} · ${s.duration_min} min</span>
+            ${s.notes ? `<span class="cd-sess-notes">${s.notes}</span>` : ''}
           </div>
         </div>
         <div class="cd-sess-actions">
           ${s.status === 'scheduled' ? `
             <button class="cd-sess-btn cd-sess-done"
-              onclick="updateSessionStatus(${s.id}, 'completed', this)">✓ Done</button>
+              onclick="updateSessionStatus(${s.id}, 'completed', this)">Done</button>
             <button class="cd-sess-btn cd-sess-cancel"
-              onclick="updateSessionStatus(${s.id}, 'cancelled', this)">✗ Cancel</button>
+              onclick="updateSessionStatus(${s.id}, 'cancelled', this)">Cancel</button>
           ` : ''}
         </div>
       </div>`).join('');
@@ -4685,25 +4685,25 @@ async function loadUserSessions() {
 
     // Topic icons
     const topicIcon = {
-      'Cognitive Challenge Review':    '🧠',
-      'Progress & Goals Check-in':     '📊',
-      'Habit Building Strategy':       '📋',
-      'Sleep Pattern Analysis':        '🌙',
-      'Wakefulness & Energy Coaching': '⚡',
-      'Difficulty Level Planning':     '🎯',
-      'General Check-in':              '💬',
+      'Cognitive Challenge Review':    '',
+      'Progress & Goals Check-in':     '',
+      'Habit Building Strategy':       '',
+      'Sleep Pattern Analysis':        '',
+      'Wakefulness & Energy Coaching': '',
+      'Difficulty Level Planning':     '',
+      'General Check-in':              '',
     };
 
     const statusCfg = {
-      scheduled: { cls: 'ms-sess-scheduled', label: '🗓 Upcoming',   badge: 'ms-badge-scheduled' },
-      completed: { cls: 'ms-sess-completed', label: '✅ Completed',  badge: 'ms-badge-completed' },
-      cancelled: { cls: 'ms-sess-cancelled', label: '✗ Cancelled',   badge: 'ms-badge-cancelled' },
+      scheduled: { cls: 'ms-sess-scheduled', label: 'Upcoming',   badge: 'ms-badge-scheduled' },
+      completed: { cls: 'ms-sess-completed', label: 'Completed',  badge: 'ms-badge-completed' },
+      cancelled: { cls: 'ms-sess-cancelled', label: 'Cancelled',   badge: 'ms-badge-cancelled' },
     };
 
     if (listEl) {
       listEl.innerHTML = sessions.map(s => {
         const st   = statusCfg[s.status] || statusCfg.scheduled;
-        const icon = topicIcon[s.topic]   || '💬';
+        const icon = topicIcon[s.topic]   || '';
         const isUpcoming = s.status === 'scheduled';
 
         return `
@@ -4726,11 +4726,11 @@ async function loadUserSessions() {
                 <span class="ms-sess-badge ${st.badge}">${st.label}</span>
               </div>
               <div class="ms-sess-meta">
-                <span>⏰ ${s.time}</span>
-                <span>⌛ ${s.duration_min} min</span>
-                <span>👤 ${s.coach_name || 'Your Coach'}</span>
+                <span>${s.time}</span>
+                <span>${s.duration_min} min</span>
+                <span>${s.coach_name || 'Your Coach'}</span>
               </div>
-              ${s.notes ? `<div class="ms-sess-notes">📝 ${s.notes}</div>` : ''}
+              ${s.notes ? `<div class="ms-sess-notes">${s.notes}</div>` : ''}
             </div>
 
           </div>`;

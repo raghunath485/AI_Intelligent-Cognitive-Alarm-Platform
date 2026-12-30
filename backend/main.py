@@ -537,11 +537,11 @@ def record_wakefulness(data: WakefulnessLogRequest, db: Session = Depends(get_db
     db.refresh(log)
 
     scale_labels = {
-        1: "Very Drowsy 😴",
-        2: "Somewhat Sleepy 🥱",
-        3: "Moderately Awake 😐",
-        4: "Mostly Alert 🙂",
-        5: "Fully Energized ⚡"
+        1: "Very Drowsy ",
+        2: "Somewhat Sleepy ",
+        3: "Moderately Awake ",
+        4: "Mostly Alert ",
+        5: "Fully Energized "
     }
 
     return {
@@ -636,7 +636,7 @@ def get_user_achievements(user_id: int, db: Session = Depends(get_db), current_u
             "badge_key": "early_bird",
             "title": "Early Bird",
             "description": "Solve 3 alarm challenges before 7:00 AM",
-            "icon": "🌅",
+            "icon": "",
             "unlocked": early_bird_count >= 3,
             "progress_percent": min(100, int((early_bird_count / 3) * 100))
         },
@@ -644,7 +644,7 @@ def get_user_achievements(user_id: int, db: Session = Depends(get_db), current_u
             "badge_key": "streak_master",
             "title": "Streak Master",
             "description": "Maintain a 5-day wake-up challenge streak",
-            "icon": "🔥",
+            "icon": "",
             "unlocked": streak >= 5,
             "progress_percent": min(100, int((streak / 5) * 100))
         },
@@ -652,7 +652,7 @@ def get_user_achievements(user_id: int, db: Session = Depends(get_db), current_u
             "badge_key": "speed_demon",
             "title": "Speed Demon",
             "description": "Solve a cognitive challenge in under 10 seconds",
-            "icon": "⚡",
+            "icon": "",
             "unlocked": fastest_time <= 10.0 and total_attempts > 0,
             "progress_percent": 100 if fastest_time <= 10.0 and total_attempts > 0 else (50 if fastest_time <= 20.0 else 20)
         },
@@ -660,7 +660,7 @@ def get_user_achievements(user_id: int, db: Session = Depends(get_db), current_u
             "badge_key": "logic_virtuoso",
             "title": "Logic Virtuoso",
             "description": "Solve 5 Math or Logic puzzles successfully",
-            "icon": "🧩",
+            "icon": "",
             "unlocked": logic_math_success >= 5,
             "progress_percent": min(100, int((logic_math_success / 5) * 100))
         },
@@ -668,7 +668,7 @@ def get_user_achievements(user_id: int, db: Session = Depends(get_db), current_u
             "badge_key": "cognitive_master",
             "title": "Cognitive Master",
             "description": "Accumulate over 500 total performance points",
-            "icon": "🧠",
+            "icon": "",
             "unlocked": total_score >= 500,
             "progress_percent": min(100, int((total_score / 500) * 100))
         }
@@ -915,18 +915,18 @@ def get_user_performance(user_id: int, db: Session = Depends(get_db), current_us
     consistency = "Excellent" if (accuracy >= 75 and streak >= 2) else ("Good" if accuracy >= 50 else "Improving")
 
     scale_labels = {
-        1: "Very Drowsy 😴",
-        2: "Somewhat Sleepy 🥱",
-        3: "Moderately Awake 😐",
-        4: "Mostly Alert 🙂",
-        5: "Fully Energized ⚡"
+        1: "Very Drowsy ",
+        2: "Somewhat Sleepy ",
+        3: "Moderately Awake ",
+        4: "Mostly Alert ",
+        5: "Fully Energized "
     }
 
     # Calculate Wakefulness Rating Stats
     wakefulness_scores = [l.wakefulness_score for l in logs if l.wakefulness_score is not None]
     avg_wakefulness = round(sum(wakefulness_scores) / len(wakefulness_scores), 1) if wakefulness_scores else 4.0
     rounded_wake_score = int(round(avg_wakefulness))
-    wakefulness_label = scale_labels.get(rounded_wake_score, "Mostly Alert 🙂")
+    wakefulness_label = scale_labels.get(rounded_wake_score, "Mostly Alert ")
 
     wakeup_stats = {
         "sleep_score": sleep_score,
@@ -973,11 +973,11 @@ def get_challenge_history(db: Session = Depends(get_db), current_user: User = De
     logs = query.order_by(ChallengeLog.created_at.desc()).limit(30).all()
     
     scale_labels = {
-        1: "Very Drowsy 😴",
-        2: "Somewhat Sleepy 🥱",
-        3: "Moderately Awake 😐",
-        4: "Mostly Alert 🙂",
-        5: "Fully Energized ⚡"
+        1: "Very Drowsy ",
+        2: "Somewhat Sleepy ",
+        3: "Moderately Awake ",
+        4: "Mostly Alert ",
+        5: "Fully Energized "
     }
 
     result = []
@@ -1076,7 +1076,7 @@ def get_behavioral_analytics(user_id: int, db: Session = Depends(get_db), curren
             },
             predictive_forecast={
                 "predicted_wakefulness_score": 4.2,
-                "forecast_label": "High Alertness Expected 🙂",
+                "forecast_label": "High Alertness Expected ",
                 "confidence_percent": 88
             },
             behavioral_nudges=[
@@ -1184,11 +1184,11 @@ def get_behavioral_analytics(user_id: int, db: Session = Depends(get_db), curren
     pred_score = round(min(5.0, max(1.0, (avg_wake_rating * 0.5) + (success_rate * 2.0) + ((100 - snooze_freq_pct) * 0.005))), 1)
 
     if pred_score >= 4.2:
-        forecast_label = "Optimal Energy & High Alertness ⚡"
+        forecast_label = "Optimal Energy & High Alertness "
     elif pred_score >= 3.2:
-        forecast_label = "Moderate Alertness Expected 🙂"
+        forecast_label = "Moderate Alertness Expected "
     else:
-        forecast_label = "Sleep Inertia Risk Warning 🥱"
+        forecast_label = "Sleep Inertia Risk Warning "
 
     confidence_pct = min(96, max(65, 60 + (total_logs * 3)))
 
@@ -1669,8 +1669,8 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
 
     # ── Helper: level tag ─────────────────────────────────────
     def tag(level: str) -> str:
-        return {"high": "🔴 High Priority", "medium": "🟡 Suggested",
-                "low": "🟢 Keep it up"}.get(level, "🟡 Suggested")
+        return {"high": "High Priority", "medium": "Suggested",
+                "low": "Keep it up"}.get(level, "Suggested")
 
     recommendations = []
 
@@ -1690,7 +1690,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Set Your First Alarm",
                 "body": "Set an alarm with a cognitive challenge to start tracking your sleep routine and build your wake-up score.",
-                "icon": "🌙",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Set Alarm"
             }
@@ -1700,14 +1700,14 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Reduce Wake-up Delay",
                 "body": f"Your average wake-up delay is {int(avg_delay // 60)}m {int(avg_delay % 60)}s. Move your alarm 15 minutes earlier to build a better sleep buffer before your target wake time.",
-                "icon": "🌙",
+                "icon": "",
                 "priority": tag("high"),
                 "action": "Adjust Alarm Time"
             },
             {
                 "title": "Limit Blue Light Before Bed",
                 "body": "Screen exposure within 90 minutes of bedtime reduces melatonin by up to 50%. Enable a device bedtime mode at 9:30 PM to improve deep sleep quality.",
-                "icon": "📵",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Enable Bedtime Mode"
             }
@@ -1717,7 +1717,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Break the Snooze Cycle",
                 "body": f"You snoozed {snoozed} out of {total_logs} alarms. Fragmented sleep after snooze deepens sleep inertia. Try reducing snooze duration by 2 minutes each week.",
-                "icon": "⏰",
+                "icon": "",
                 "priority": tag("high"),
                 "action": "Reduce Snooze Time"
             }
@@ -1727,7 +1727,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Great Sleep Consistency!",
                 "body": f"You dismissed {on_time} of {total_logs} alarms on time. Maintain your schedule even on weekends to lock in your circadian rhythm.",
-                "icon": "🌙",
+                "icon": "",
                 "priority": tag("low"),
                 "action": "Keep Going"
             }
@@ -1735,7 +1735,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
 
     recommendations.append({
         "pillar": "Sleep Improvement",
-        "pillar_icon": "🌙",
+        "pillar_icon": "",
         "items": sleep_recs
     })
 
@@ -1768,7 +1768,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Stabilise Your Wake-up Window",
                 "body": f"Your wake-up time varies by ±{std_dev:.1f} hours across recent days (avg {fmt_hour(avg_wake)}). Aim to wake within a 30-minute window daily — even on weekends — to anchor your circadian clock.",
-                "icon": "⏱️",
+                "icon": "",
                 "priority": tag("high"),
                 "action": "Set Consistent Time"
             }
@@ -1778,7 +1778,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Consider a Later Wake Window",
                 "body": f"You consistently wake at {fmt_hour(avg_wake)}, which may cut into deep sleep stages. If possible, shift to a 6:00–7:30 AM window for optimal cognitive restoration.",
-                "icon": "🌅",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Adjust Alarm"
             }
@@ -1788,7 +1788,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Earlier Wake-up Boosts Cognition",
                 "body": f"Your average wake time ({fmt_hour(avg_wake)}) shifts your cortisol peak later, reducing morning mental sharpness. Try moving your alarm 30 minutes earlier each week until you reach your target.",
-                "icon": "☀️",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Advance Alarm"
             }
@@ -1798,7 +1798,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Ideal Wake-up Window",
                 "body": f"Waking consistently around {fmt_hour(avg_wake)} aligns with your cortisol peak for maximum morning alertness. Keep it up!",
-                "icon": "🌅",
+                "icon": "",
                 "priority": tag("low"),
                 "action": "Maintain Schedule"
             }
@@ -1806,7 +1806,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
 
     recommendations.append({
         "pillar": "Wake-up Optimisation",
-        "pillar_icon": "⏱️",
+        "pillar_icon": "",
         "items": wakeup_recs
     })
 
@@ -1825,7 +1825,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Log Your First Habit",
                 "body": "Start tracking daily habits — even 1 logged habit per day builds the consistency data needed to generate personalised guidance.",
-                "icon": "📋",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Log a Habit"
             }
@@ -1835,14 +1835,14 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Boost Habit Completion Rate",
                 "body": f"Only {habit_pct}% of your habits were completed this week. Try the 2-minute rule: if a habit takes less than 2 minutes, do it immediately after waking up.",
-                "icon": "📋",
+                "icon": "",
                 "priority": tag("high"),
                 "action": "Review Habits"
             },
             {
                 "title": "Anchor Habits to Your Alarm",
                 "body": "Stack your morning habits directly after your alarm dismissal challenge. Habit stacking after a cognitive win increases completion rate by ~60%.",
-                "icon": "🔗",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Create Habit Stack"
             }
@@ -1852,7 +1852,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Strengthen Mid-Week Consistency",
                 "body": f"You're completing {habit_pct}% of habits. Most drops happen Wednesday–Thursday. Prepare the night before by laying out anything needed for morning habits.",
-                "icon": "📈",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Prep Night Before"
             }
@@ -1862,7 +1862,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Excellent Habit Adherence!",
                 "body": f"You completed {habit_pct}% of your habits this week. Consider adding one new habit to keep growing your routine without overwhelming yourself.",
-                "icon": "✅",
+                "icon": "",
                 "priority": tag("low"),
                 "action": "Add New Habit"
             }
@@ -1870,7 +1870,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
 
     recommendations.append({
         "pillar": "Habit Improvement",
-        "pillar_icon": "📋",
+        "pillar_icon": "",
         "items": habit_recs
     })
 
@@ -1894,7 +1894,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Complete Your First Challenge",
                 "body": "Solve an alarm challenge to activate your productivity score. Even one session generates your first baseline data point.",
-                "icon": "🚀",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Start Challenge"
             }
@@ -1904,14 +1904,14 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Lower Difficulty to Build Momentum",
                 "body": f"Your challenge accuracy is {acc_c}%. Switch to Beginner or Easy difficulty to rebuild confidence and accuracy streaks, then progressively step up.",
-                "icon": "🎯",
+                "icon": "",
                 "priority": tag("high"),
                 "action": "Reduce Difficulty"
             },
             {
                 "title": "Morning Hydration Boosts Performance",
                 "body": "Drinking 500ml of water within 10 minutes of waking increases cognitive processing speed by ~14%. Try pairing this with your alarm challenge.",
-                "icon": "💧",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Hydrate First"
             }
@@ -1921,7 +1921,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Performance Plateau Detected",
                 "body": f"Your recent accuracy ({int(recent_acc)}%) is lower than your previous sessions ({int(prev_acc)}%). Mix in a different challenge type this week to re-engage different neural pathways.",
-                "icon": "📊",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": "Switch Challenge Type"
             }
@@ -1931,7 +1931,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             {
                 "title": "Strong Productivity Trend",
                 "body": f"Accuracy: {acc_c}%, avg solve time: {avg_t:.1f}s. You're on a positive trajectory. Consider stepping up to a harder difficulty to keep your brain growing.",
-                "icon": "🚀",
+                "icon": "",
                 "priority": tag("low"),
                 "action": "Level Up"
             }
@@ -1939,7 +1939,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
 
     recommendations.append({
         "pillar": "Productivity",
-        "pillar_icon": "🚀",
+        "pillar_icon": "",
         "items": prod_recs
     })
 
@@ -1988,7 +1988,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
         challenge_recs.append({
             "title": "Try a Math Warm-up",
             "body": "Math Problems are the best starting point — they activate prefrontal cortex engagement fastest after waking. Start with Beginner difficulty.",
-            "icon": "🧠",
+            "icon": "",
             "priority": tag("medium"),
             "action": "Start Math Challenge"
         })
@@ -1996,7 +1996,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
         challenge_recs.append({
             "title": f"Recommended: {next_diff.capitalize()} Difficulty",
             "body": diff_advice + " Consistent difficulty progression is the single biggest predictor of long-term cognitive improvement.",
-            "icon": "🧩",
+            "icon": "",
             "priority": tag("medium") if next_diff == recent_diff else tag("high"),
             "action": f"Try {next_diff.capitalize()}"
         })
@@ -2009,7 +2009,7 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             challenge_recs.append({
                 "title": f"Focus Area: {weak_label}",
                 "body": f"Your accuracy in {weak_label} is your current lowest category. Dedicating 2 sessions per week to this type will close the gap and produce the fastest cognitive gains.",
-                "icon": "🎯",
+                "icon": "",
                 "priority": tag("medium"),
                 "action": f"Practice {weak_label}"
             })
@@ -2022,14 +2022,14 @@ def get_recommendations(user_id: int, db: Session = Depends(get_db), current_use
             challenge_recs.append({
                 "title": f"Your Strongest: {strong_label}",
                 "body": f"You excel at {strong_label}. Use this as your confidence builder on days when you feel less sharp — it activates flow state faster.",
-                "icon": "⭐",
+                "icon": "",
                 "priority": tag("low"),
                 "action": f"Use as Warm-up"
             })
 
     recommendations.append({
         "pillar": "Personalised Challenge",
-        "pillar_icon": "🧠",
+        "pillar_icon": "",
         "items": challenge_recs
     })
 
@@ -2365,13 +2365,13 @@ def _notif_to_dict(n: "PersonalNotification") -> dict:
 
 # ── Topic icons helper ────────────────────────────────────────
 _TOPIC_ICONS = {
-    "Cognitive Challenge Review":    "🧠",
-    "Progress & Goals Check-in":     "📊",
-    "Habit Building Strategy":       "📋",
-    "Sleep Pattern Analysis":        "🌙",
-    "Wakefulness & Energy Coaching": "⚡",
-    "Difficulty Level Planning":     "🎯",
-    "General Check-in":              "💬",
+    "Cognitive Challenge Review":    "",
+    "Progress & Goals Check-in":     "",
+    "Habit Building Strategy":       "",
+    "Sleep Pattern Analysis":        "",
+    "Wakefulness & Energy Coaching": "",
+    "Difficulty Level Planning":     "",
+    "General Check-in":              "",
 }
 
 @app.post("/coach/sessions")
@@ -2406,7 +2406,7 @@ def create_session(
     db.refresh(sess)
 
     # Persist personal notification for the client
-    icon  = _TOPIC_ICONS.get(data.topic, "📅")
+    icon  = _TOPIC_ICONS.get(data.topic, "")
     body  = (
         f"Your wellness coach {current_user.full_name} has scheduled a "
         f"{data.duration_min}-min session with you on {data.date} at {data.time}."
@@ -2418,7 +2418,7 @@ def create_session(
         sent_by_name = current_user.full_name,
         notif_type   = "announcement",
         icon         = icon,
-        title        = f"📅 Coaching Session Scheduled — {data.topic}",
+        title        = f"Coaching Session Scheduled — {data.topic}",
         body         = body,
         priority     = "high",
         session_id   = sess.id,
@@ -2473,9 +2473,9 @@ def update_session_status(
     # Notify client on status change
     if status in ("completed", "cancelled") and old_status == "scheduled":
         msg_map = {
-            "completed": ("✅", "Session Completed",
+            "completed": ("", "Session Completed",
                 f"Your coaching session on {sess.date} at {sess.time} ({sess.topic}) has been marked as completed."),
-            "cancelled": ("❌", "Session Cancelled",
+            "cancelled": ("", "Session Cancelled",
                 f"Your coaching session on {sess.date} at {sess.time} ({sess.topic}) has been cancelled by your coach."),
         }
         icon, title, body = msg_map[status]
@@ -3022,14 +3022,14 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
             bedtime_str = f"{disp_bh}:{bm:02d} {period}"
 
             notifications.append(notif(
-                "bedtime", "🌙", "Bedtime Reminder",
+                "bedtime", "", "Bedtime Reminder",
                 f"Your alarm '{earliest.title}' is set for {disp}. For 8 hours of sleep, aim to be in bed by {bedtime_str}.",
                 priority="high",
                 action="set_alarm", action_label="Adjust Alarm"
             ))
 
         notifications.append(notif(
-            "bedtime", "📵", "Screen-Free Wind-Down",
+            "bedtime", "", "Screen-Free Wind-Down",
             "Reduce screen time for the next 30 minutes to improve your sleep quality and morning alertness.",
             priority="normal"
         ))
@@ -3045,7 +3045,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
                 if 0 < diff_mins <= 30:
                     disp = alarm_t.strftime("%I:%M %p")
                     notifications.append(notif(
-                        "wakeup", "⏰", f"Alarm in {diff_mins} Minutes",
+                        "wakeup", "", f"Alarm in {diff_mins} Minutes",
                         f"Your alarm '{a.title}' rings at {disp}. Prepare your {a.challenge} challenge ({a.difficulty_level}).",
                         priority="high",
                         action="open_alarm", action_label="View Alarm"
@@ -3053,7 +3053,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
         if not clogs or (today - clogs[0].created_at.date()).days >= 1:
             notifications.append(notif(
-                "wakeup", "🧠", "Good Morning! Challenge Ready",
+                "wakeup", "", "Good Morning! Challenge Ready",
                 f"Rise and shine, {name_first}! Your cognitive challenge is ready. Solve it to dismiss your alarm and start strong.",
                 priority="normal",
                 action="open_challenge", action_label="Start Challenge"
@@ -3068,7 +3068,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
     if total_today == 0:
         notifications.append(notif(
-            "habit", "📋", "No Habits Logged Today",
+            "habit", "", "No Habits Logged Today",
             "You haven't logged any habits yet today. Tap to log your morning routine and keep your streak going!",
             priority="high",
             action="log_habit", action_label="Log Habits"
@@ -3076,14 +3076,14 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
     elif done_today < total_today:
         pending = total_today - done_today
         notifications.append(notif(
-            "habit", "✅", f"{pending} Habit{'s' if pending > 1 else ''} Pending",
+            "habit", "", f"{pending} Habit{'s' if pending > 1 else ''} Pending",
             f"You've completed {done_today} of {total_today} habits today. Finish your remaining habits to hit your daily goal!",
             priority="normal",
             action="log_habit", action_label="Complete Habits"
         ))
     else:
         notifications.append(notif(
-            "habit", "🎉", "All Habits Completed!",
+            "habit", "", "All Habits Completed!",
             f"Amazing, {name_first}! You've completed all {total_today} habits today. Your consistency is building powerful cognitive routines.",
             priority="low"
         ))
@@ -3105,13 +3105,13 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
     if habit_streak >= 3:
         notifications.append(notif(
-            "habit", "🔥", f"{habit_streak}-Day Habit Streak!",
+            "habit", "", f"{habit_streak}-Day Habit Streak!",
             f"You're on a {habit_streak}-day habit streak, {name_first}! Keep it up — consistency is the foundation of peak cognitive performance.",
             priority="low"
         ))
     elif habit_streak == 0 and successful_habit_dates:
         notifications.append(notif(
-            "habit", "⚠️", "Streak at Risk!",
+            "habit", "", "Streak at Risk!",
             "You missed logging habits yesterday. Log today's habits now to restart your streak before midnight.",
             priority="high",
             action="log_habit", action_label="Log Now"
@@ -3126,21 +3126,21 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
     if total_c == 0:
         notifications.append(notif(
-            "challenge", "🧩", "Complete Your First Challenge!",
+            "challenge", "", "Complete Your First Challenge!",
             "You haven't solved a cognitive challenge yet. Dismiss your next alarm with a challenge to build your performance profile.",
             priority="high",
             action="open_challenge", action_label="Try a Challenge"
         ))
     elif days_since >= 2:
         notifications.append(notif(
-            "challenge", "🧩", "Challenge Streak at Risk",
+            "challenge", "", "Challenge Streak at Risk",
             f"It's been {days_since} days since your last challenge. Stay sharp — solve a quick challenge to maintain your cognitive momentum!",
             priority="high",
             action="open_challenge", action_label="Solve Now"
         ))
     elif days_since == 1:
         notifications.append(notif(
-            "challenge", "💡", "Ready for Today's Challenge?",
+            "challenge", "", "Ready for Today's Challenge?",
             "You solved a challenge yesterday — great work! Complete one today to keep your cognitive streak alive.",
             priority="normal",
             action="open_challenge", action_label="Start Challenge"
@@ -3158,7 +3158,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
             if cur_idx < len(levels) - 1:
                 next_diff = levels[cur_idx + 1]
                 notifications.append(notif(
-                    "challenge", "⬆️", "Ready to Level Up!",
+                    "challenge", "", "Ready to Level Up!",
                     f"Your last 5 challenges had {acc5}% accuracy! You're ready to advance from {cur_diff.capitalize()} to {next_diff.capitalize()} difficulty.",
                     priority="normal",
                     action="open_challenge", action_label=f"Try {next_diff.capitalize()}"
@@ -3172,11 +3172,11 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
     # Milestone badges
     milestones = [
-        (1,   "🎯", "First Challenge Solved!",    "You solved your first cognitive challenge. The journey to peak brain performance begins now!"),
-        (5,   "⭐", "5 Challenges Solved!",        "You've completed 5 cognitive challenges. You're building a consistent morning routine!"),
-        (10,  "🏆", "10 Challenges Milestone!",    "Double digits! 10 challenges solved. Your brain is getting stronger every morning."),
-        (25,  "🧠", "25 Challenges — Expert!",     "25 challenges! You're in the top tier of cognitive alarm users. Keep pushing!"),
-        (50,  "🚀", "50 Challenges Mastered!",     "50 challenges completed! You've built an elite cognitive morning routine. Incredible dedication!"),
+        (1,   "", "First Challenge Solved!",    "You solved your first cognitive challenge. The journey to peak brain performance begins now!"),
+        (5,   "", "5 Challenges Solved!",        "You've completed 5 cognitive challenges. You're building a consistent morning routine!"),
+        (10,  "", "10 Challenges Milestone!",    "Double digits! 10 challenges solved. Your brain is getting stronger every morning."),
+        (25,  "", "25 Challenges — Expert!",     "25 challenges! You're in the top tier of cognitive alarm users. Keep pushing!"),
+        (50,  "", "50 Challenges Mastered!",     "50 challenges completed! You've built an elite cognitive morning routine. Incredible dedication!"),
     ]
     for threshold, icon, title, body in milestones:
         if successes == threshold:
@@ -3190,7 +3190,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
         week_score = sum(l.score for l in week_logs)
         if week_logs:
             notifications.append(notif(
-                "progress", "📊", "Your Weekly Summary",
+                "progress", "", "Your Weekly Summary",
                 f"Last week: {len(week_logs)} challenges, {week_succ} solved, {week_score} points earned. "
                 f"{'Great week! Keep it up.' if week_succ/len(week_logs) >= 0.7 else 'Room to improve — aim for 70%+ accuracy this week.'}",
                 priority="normal"
@@ -3200,7 +3200,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
     for threshold in [100, 500, 1000, 2500, 5000]:
         if total_score >= threshold and total_score < threshold * 2:
             notifications.append(notif(
-                "progress", "💎", f"{threshold}+ Points Earned!",
+                "progress", "", f"{threshold}+ Points Earned!",
                 f"You've accumulated {total_score} total performance points. You're in the top cognitive performers on the platform!",
                 priority="low"
             ))
@@ -3210,7 +3210,7 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
     # 6. PLATFORM ANNOUNCEMENTS
     # ════════════════════════════════
     notifications.append(notif(
-        "announcement", "📢", "New Challenge Types Available",
+        "announcement", "", "New Challenge Types Available",
         "Pattern Recognition and Quick Quiz challenges are now available. Try them from your alarm settings for a fresh cognitive workout!",
         priority="low",
         action="open_alarm", action_label="Explore Challenges"
@@ -3218,13 +3218,13 @@ def get_notifications(user_id: int, db: Session = Depends(get_db), current_user:
 
     if total_c < 3:
         notifications.append(notif(
-            "announcement", "🎓", "Getting Started Tip",
+            "announcement", "", "Getting Started Tip",
             "Set your alarm difficulty to 'Beginner' for your first week. The app adapts automatically as your accuracy improves!",
             priority="normal"
         ))
 
     notifications.append(notif(
-        "announcement", "🌟", "Tip: Wakefulness Rating",
+        "announcement", "", "Tip: Wakefulness Rating",
         "After each alarm dismissal, rate your wakefulness 1–5. This trains your personalized sleep score over time.",
         priority="low"
     ))
@@ -3276,7 +3276,7 @@ class AnnouncementRequest(BaseModel):
     title: str
     body: str
     priority: str = "normal"   # high | normal | low
-    icon: str = "📢"
+    icon: str = ""
 
 # In-memory store for admin announcements (persists until server restart)
 _admin_announcements: list = []
@@ -3321,7 +3321,7 @@ class PersonalNotifRequest(BaseModel):
     title:    str
     body:     str
     priority: str = "normal"
-    icon:     str = "📬"
+    icon:     str = ""
     type:     str = "announcement"
 
 @app.post("/admin/notifications/personal")
@@ -3546,11 +3546,11 @@ def get_reports_summary(user_id: int, db: Session = Depends(get_db), current_use
             "week_avg_score":     round(sum(days_scores) / 7, 1),
             "total_alarm_events": len(alogs),
             "wakefulness_label": (
-                "Fully Energized ⚡" if avg_wake_score >= 4.5 else
-                "Mostly Alert 🙂" if avg_wake_score >= 3.5 else
-                "Moderately Awake 😐" if avg_wake_score >= 2.5 else
-                "Somewhat Sleepy 🥱" if avg_wake_score >= 1.5 else
-                "Very Drowsy 😴" if avg_wake_score > 0 else "No data yet"
+                "Fully Energized " if avg_wake_score >= 4.5 else
+                "Mostly Alert " if avg_wake_score >= 3.5 else
+                "Moderately Awake " if avg_wake_score >= 2.5 else
+                "Somewhat Sleepy " if avg_wake_score >= 1.5 else
+                "Very Drowsy " if avg_wake_score > 0 else "No data yet"
             ),
         },
     }

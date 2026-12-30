@@ -106,7 +106,7 @@ class Achievement(Base):
     badge_key   = Column(String(50), nullable=False)
     title       = Column(String(100), nullable=False)
     description = Column(String(255), nullable=False)
-    icon        = Column(String(20), nullable=False, default="🏆")
+    icon        = Column(String(20), nullable=False, default="")
     unlocked    = Column(Boolean, nullable=False, default=False)
     unlocked_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -138,7 +138,7 @@ class PersonalNotification(Base):
     sent_by_id   = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"),  nullable=True)
     sent_by_name = Column(String(100), nullable=False, default="System")
     notif_type   = Column(String(30),  nullable=False, default="announcement")
-    icon         = Column(String(10),  nullable=False, default="📬")
+    icon         = Column(String(10),  nullable=False, default="")
     title        = Column(String(150), nullable=False)
     body         = Column(String(500), nullable=False)
     priority     = Column(String(10),  nullable=False, default="normal")

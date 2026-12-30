@@ -433,11 +433,12 @@ def apply_page_theme(page_name: str) -> None:
             box-shadow: 0 0 8px rgba(255, 255, 255, 0.45) !important;
         }}
         .stApp .st-key-toggle_float_menu button::before {{
-            top: 19px !important;
+            top: 16px !important;
+            box-shadow: 0 8px 0 #ffffff, 0 0 8px rgba(255, 255, 255, 0.45) !important;
         }}
         .stApp .st-key-toggle_float_menu button::after {{
-            top: 28px !important;
-            width: 15px !important;
+            top: 32px !important;
+            width: 22px !important;
         }}
         .stApp .st-key-toggle_float_menu button:hover {{
             transform: scale(1.1) !important;
@@ -448,13 +449,14 @@ def apply_page_theme(page_name: str) -> None:
                 0 0 46px rgba(59, 130, 246, 0.55) !important;
         }}
         .stApp .st-key-toggle_float_menu button[kind="secondary"]:hover::before {{
-            transform: translateX(-42%) !important;
+            transform: translateX(-44%) !important;
             background: linear-gradient(90deg, #ff3b6b, #ffffff) !important;
+            box-shadow: 0 8px 0 #22c55e, 0 0 10px rgba(34, 197, 94, 0.75) !important;
         }}
         .stApp .st-key-toggle_float_menu button[kind="secondary"]:hover::after {{
             width: 22px !important;
-            transform: translateX(-58%) !important;
-            background: linear-gradient(90deg, #22c55e, #3b82f6) !important;
+            transform: translateX(-56%) !important;
+            background: linear-gradient(90deg, #3b82f6, #c084fc) !important;
         }}
         .stApp .st-key-toggle_float_menu button[kind="primary"] {{
             border-color: #ff3b6b !important;

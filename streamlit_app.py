@@ -192,10 +192,102 @@ def apply_page_theme(page_name: str) -> None:
             animation: wsInflate 0.2s ease-out;
             font-size: 0.78rem;
             font-weight: 600;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             color: #94a3b8;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.65rem;
+            text-align: center;
+        }}
+
+        /* .raw-inspired inflatable grid menu with corner brackets, sibling blur & giant watermark */
+        .st-key-raw_menu {{
+            position: relative;
+            overflow: hidden;
+            animation: wsInflate 0.22s ease-out;
+            padding: 2rem 1.5rem !important;
+            margin-bottom: 1rem;
+            background: rgba(9, 14, 28, 0.86) !important;
+            border: 1px solid rgba(148, 163, 184, 0.24) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.7);
+        }}
+        .st-key-raw_menu::before {{
+            content: "WELLSPRING";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(3.5rem, 11vw, 7.5rem);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.06);
+            filter: blur(5px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 0;
+        }}
+        .st-key-raw_menu:has(.st-key-grid_nav_Dashboard button:hover)::before {{ content: "DASHBOARD"; color: rgba(59, 130, 246, 0.16); }}
+        .st-key-raw_menu:has(.st-key-grid_nav_Alarms button:hover)::before {{ content: "ALARMS"; color: rgba(236, 72, 153, 0.16); }}
+        .st-key-raw_menu:has(.st-key-grid_nav_Cognitive_Challenge button:hover)::before {{ content: "CHALLENGES"; color: rgba(34, 197, 94, 0.16); }}
+        .st-key-raw_menu:has(.st-key-grid_nav_Morning_Habits button:hover)::before {{ content: "HABITS"; color: rgba(168, 85, 247, 0.16); }}
+        .st-key-raw_menu:has(.st-key-grid_nav_Analytics___Achievements button:hover)::before {{ content: "ANALYTICS"; color: rgba(14, 165, 233, 0.16); }}
+        .st-key-raw_menu:has(.st-key-grid_nav___signout__ button:hover)::before {{ content: "SIGN OUT"; color: rgba(239, 68, 68, 0.18); }}
+
+        .st-key-raw_menu .stButton > button {{
+            position: relative;
+            z-index: 1;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: rgba(248, 250, 252, 0.88) !important;
+            font-size: 1.55rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.1em !important;
+            text-transform: uppercase !important;
+            padding: 0.85rem 1.4rem !important;
+            border-radius: 4px !important;
+            transition: all 0.22s ease !important;
+        }}
+        .st-key-raw_menu .stButton > button[kind="primary"] {{
+            color: #ffffff !important;
+            text-shadow: 0 0 18px rgba(129, 140, 248, 0.7);
+            background-image:
+                linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff),
+                linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff),
+                linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff),
+                linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff) !important;
+            background-repeat: no-repeat !important;
+            background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px !important;
+            background-position:
+                left top, left top,
+                right top, right top,
+                left bottom, left bottom,
+                right bottom, right bottom !important;
+        }}
+        .st-key-raw_menu:has(.stButton > button:hover) .stButton > button:not(:hover) {{
+            opacity: 0.28 !important;
+            filter: blur(1.5px);
+            transform: scale(0.96);
+        }}
+        .st-key-raw_menu .stButton > button:hover {{
+            opacity: 1 !important;
+            filter: none !important;
+            transform: scale(1.05) !important;
+            color: #ffffff !important;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.55);
+            background-image:
+                linear-gradient(#ff3b6b, #ff3b6b), linear-gradient(#ff3b6b, #ff3b6b),
+                linear-gradient(#22c55e, #22c55e), linear-gradient(#22c55e, #22c55e),
+                linear-gradient(#3b82f6, #3b82f6), linear-gradient(#3b82f6, #3b82f6),
+                linear-gradient(#c084fc, #c084fc), linear-gradient(#c084fc, #c084fc) !important;
+            background-repeat: no-repeat !important;
+            background-size: 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px !important;
+            background-position:
+                left top, left top,
+                right top, right top,
+                left bottom, left bottom,
+                right bottom, right bottom !important;
         }}
 
         /* Page hero header */
@@ -401,30 +493,29 @@ def render_top_navbar(current_page: str) -> str:
             st.rerun()
 
     if is_open:
-        with st.container(border=True):
-            st.markdown('<div class="ws-menu-grid-hint">Navigate</div>', unsafe_allow_html=True)
+        with st.container(key="raw_menu", border=True):
+            st.markdown('<div class="ws-menu-grid-hint">Select Destination</div>', unsafe_allow_html=True)
             grid_items = [
-                ("Dashboard", "Dashboard", "Morning overview and quick wake test"),
-                ("Alarms", "Alarms", "Manage wake schedules and difficulty"),
-                ("Cognitive Challenge", "Challenges", "Solve timed cognitive puzzles"),
-                ("Morning Habits", "Habits", "Track daily post-wake routines"),
-                ("Analytics & Achievements", "Analytics", "Score trends and unlocked badges"),
-                ("__signout__", "Sign Out", "End your current session"),
+                ("Dashboard", "Dashboard", "Dashboard"),
+                ("Alarms", "Alarms", "Alarms"),
+                ("Cognitive Challenge", "Challenges", "Cognitive_Challenge"),
+                ("Morning Habits", "Habits", "Morning_Habits"),
+                ("Analytics & Achievements", "Analytics", "Analytics___Achievements"),
+                ("__signout__", "Sign Out", "__signout__"),
             ]
             for row_start in (0, 3):
-                cols = st.columns(3, gap="medium")
-                for col, (page_key, label, desc) in zip(cols, grid_items[row_start : row_start + 3]):
+                cols = st.columns(3, gap="large")
+                for col, (page_key, label, css_key) in zip(cols, grid_items[row_start : row_start + 3]):
                     with col:
                         is_active = current_page == page_key
                         btn_type = "primary" if is_active else "secondary"
-                        if st.button(label, key=f"grid_nav_{page_key}", type=btn_type, use_container_width=True):
+                        if st.button(label, key=f"grid_nav_{css_key}", type=btn_type, use_container_width=True):
                             st.session_state["menu_open"] = False
                             if page_key == "__signout__":
                                 _logout()
                             else:
                                 st.session_state["nav_page"] = page_key
                             st.rerun()
-                        st.caption(desc)
 
     return current_page
 

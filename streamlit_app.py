@@ -39,7 +39,7 @@ from backend.models import (  # noqa: E402
 st.set_page_config(
     page_title="Wellspring — Cognitive Alarm Platform",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -64,6 +64,13 @@ def get_db_session():
 CHALLENGE_TYPES = ["random", "math", "logic", "memory", "word", "pattern", "riddle", "quiz"]
 DIFFICULTIES = ["beginner", "easy", "medium", "hard", "expert"]
 REPEAT_PRESETS = ["Daily", "Mon-Fri", "Weekends", "Once"]
+NAV_PAGES = [
+    ("Dashboard", "Dashboard"),
+    ("Alarms", "Alarms"),
+    ("Cognitive Challenge", "Challenges"),
+    ("Morning Habits", "Habits"),
+    ("Analytics & Achievements", "Analytics"),
+]
 PAGE_BACKGROUNDS = {
     "Auth": "https://images.unsplash.com/photo-1768995872741-1c6f32676c83?auto=format&fit=crop&w=1600&q=80",
     "Dashboard": "https://images.unsplash.com/photo-1759513333352-d1ab38f47d15?auto=format&fit=crop&w=1600&q=80",
@@ -72,47 +79,212 @@ PAGE_BACKGROUNDS = {
     "Morning Habits": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80",
     "Analytics & Achievements": "https://images.unsplash.com/photo-1749527834495-ff6be501afed?auto=format&fit=crop&w=1600&q=80",
 }
-
-
-def apply_page_background(page_name: str) -> None:
-    """Apply a context-matched full-page photo background with a dark readability overlay."""
-    bg_url = PAGE_BACKGROUNDS.get(page_name, PAGE_BACKGROUNDS["Dashboard"])
-    st.markdown(
-        f"""
-        <style>
-        .stApp {{
-            background-image: linear-gradient(rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.84)), url("{bg_url}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }}
-        [data-testid="stHeader"] {{
-            background: transparent;
-        }}
-        [data-testid="stSidebar"] {{
-            background: rgba(11, 17, 32, 0.88);
-            backdrop-filter: blur(10px);
-        }}
-        [data-testid="stVerticalBlockBorderWrapper"],
-        [data-testid="stForm"],
-        [data-testid="stMetric"] {{
-            background: rgba(15, 23, 42, 0.76);
-            backdrop-filter: blur(8px);
-            border-radius: 12px;
-        }}
-        [data-testid="stMetric"] {{
-            padding: 0.75rem 1rem;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
 ACHIEVEMENT_DEFS = [
     ("first_solve", "First Awakening", "Complete your first cognitive challenge.", "", 1),
     ("five_solves", "Sharp Mind", "Complete 5 cognitive challenges.", "", 5),
     ("fast_solver", "Lightning Reflex", "Solve a challenge in under 10 seconds.", "", 1),
     ("high_scorer", "Century Club", "Score 90+ on a cognitive challenge.", "", 1),
 ]
+
+
+def apply_page_theme(page_name: str) -> None:
+    """Apply context-matched background photo, hide sidebar, and style glassmorphic UI."""
+    bg_url = PAGE_BACKGROUNDS.get(page_name, PAGE_BACKGROUNDS["Dashboard"])
+    st.markdown(
+        f"""
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        html, body, [class*="css"] {{
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }}
+
+        .stApp {{
+            background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.72) 0%, rgba(9, 14, 28, 0.88) 100%), url("{bg_url}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #f8fafc;
+        }}
+
+        /* Remove sidebar and top chrome completely */
+        [data-testid="stSidebar"],
+        [data-testid="collapsedControl"],
+        [data-testid="stSidebarCollapsedControl"] {{
+            display: none !important;
+        }}
+        [data-testid="stHeader"] {{
+            background: transparent !important;
+            height: 0.5rem;
+        }}
+
+        .block-container {{
+            max-width: 1200px;
+            padding-top: 1.5rem;
+            padding-bottom: 3rem;
+        }}
+
+        /* Top navigation bar wrapper */
+        .ws-navbar {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1.25rem;
+            margin-bottom: 0.75rem;
+            background: rgba(15, 23, 42, 0.74);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.4);
+        }}
+        .ws-brand {{
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }}
+        .ws-brand-mark {{
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            box-shadow: 0 0 12px rgba(129, 140, 248, 0.8);
+        }}
+        .ws-brand-name {{
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #f8fafc;
+        }}
+        .ws-brand-sub {{
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-left: 0.35rem;
+        }}
+        .ws-user-pill {{
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+        }}
+
+        /* Page hero header */
+        .ws-page-head {{
+            margin: 1rem 0 1.25rem 0;
+        }}
+        .ws-page-head h1 {{
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 0 0 0.25rem 0;
+            color: #f8fafc;
+        }}
+        .ws-page-head p {{
+            font-size: 0.96rem;
+            color: #cbd5e1;
+            margin: 0;
+        }}
+
+        /* Glassmorphic cards, forms, metrics */
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stForm"],
+        [data-testid="stMetric"],
+        [data-testid="stExpander"] {{
+            background: rgba(15, 23, 42, 0.72) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            border-radius: 14px !important;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"]:hover,
+        [data-testid="stMetric"]:hover {{
+            border-color: rgba(129, 140, 248, 0.45) !important;
+        }}
+        [data-testid="stMetric"] {{
+            padding: 1rem 1.15rem;
+        }}
+        [data-testid="stMetricLabel"] {{
+            color: #94a3b8 !important;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }}
+        [data-testid="stMetricValue"] {{
+            color: #f8fafc !important;
+            font-weight: 800;
+        }}
+
+        /* Buttons */
+        .stButton > button {{
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            transition: all 0.18s ease !important;
+        }}
+        .stButton > button[kind="primary"] {{
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+            border: none !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+        }}
+        .stButton > button[kind="primary"]:hover {{
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }}
+        .stButton > button[kind="secondary"] {{
+            background: rgba(30, 41, 59, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.22) !important;
+            color: #e2e8f0 !important;
+        }}
+        .stButton > button[kind="secondary"]:hover {{
+            border-color: rgba(129, 140, 248, 0.5) !important;
+            background: rgba(30, 41, 59, 0.92) !important;
+        }}
+
+        /* Status pills */
+        .ws-badge {{
+            display: inline-block;
+            padding: 0.18rem 0.6rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            margin-right: 0.45rem;
+        }}
+        .ws-badge-active {{
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }}
+        .ws-badge-muted {{
+            background: rgba(148, 163, 184, 0.15);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }}
+        .ws-badge-accent {{
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border: 1px solid rgba(129, 140, 248, 0.38);
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _page_header(title: str, subtitle: str) -> None:
+    st.markdown(
+        f"""
+        <div class="ws-page-head">
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def _set_logged_in_user(user: User) -> None:
@@ -123,14 +295,29 @@ def _set_logged_in_user(user: User) -> None:
 
 
 def _logout() -> None:
-    for key in ("user_id", "user_name", "user_email", "user_role", "active_challenge", "challenge_start_ts", "challenge_alarm_id", "last_result"):
+    for key in (
+        "user_id",
+        "user_name",
+        "user_email",
+        "user_role",
+        "nav_page",
+        "active_challenge",
+        "challenge_start_ts",
+        "challenge_alarm_id",
+        "last_result",
+    ):
         st.session_state.pop(key, None)
 
 
 def _unlock_achievements(db, user_id: int, solved_count: int, elapsed: float, score: int, success: bool) -> list[str]:
     if not success:
         return []
-    existing = {a.badge_key for a in db.query(Achievement).filter(Achievement.user_id == user_id, Achievement.unlocked.is_(True)).all()}
+    existing = {
+        a.badge_key
+        for a in db.query(Achievement)
+        .filter(Achievement.user_id == user_id, Achievement.unlocked.is_(True))
+        .all()
+    }
     newly_unlocked = []
     checks = {
         "first_solve": solved_count >= 1,
@@ -157,11 +344,45 @@ def _unlock_achievements(db, user_id: int, solved_count: int, elapsed: float, sc
     return newly_unlocked
 
 
-def render_auth_page() -> None:
-    st.title("Wellspring — Cognitive Alarm Platform")
-    st.caption("Wake up sharper with AI-powered cognitive challenges, smart alarms, and habit tracking.")
+def render_top_navbar(current_page: str) -> str:
+    """Render a full-width top navigation bar with zero sidebar."""
+    st.markdown(
+        f"""
+        <div class="ws-navbar">
+            <div class="ws-brand">
+                <span class="ws-brand-mark"></span>
+                <span class="ws-brand-name">Wellspring</span>
+                <span class="ws-brand-sub">Cognitive Alarm Platform</span>
+            </div>
+            <div class="ws-user-pill">{st.session_state['user_name']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    col_left, col_right = st.columns([1.2, 1], gap="large")
+    nav_cols = st.columns([1.1, 1.0, 1.15, 1.0, 1.1, 0.9], gap="small")
+    selected = current_page
+    for col, (page_key, label) in zip(nav_cols[:-1], NAV_PAGES):
+        btn_type = "primary" if current_page == page_key else "secondary"
+        if col.button(label, key=f"nav_{page_key}", type=btn_type, use_container_width=True):
+            selected = page_key
+            st.session_state["nav_page"] = page_key
+            st.rerun()
+
+    if nav_cols[-1].button("Sign Out", key="nav_signout", type="secondary", use_container_width=True):
+        _logout()
+        st.rerun()
+
+    return selected
+
+
+def render_auth_page() -> None:
+    _page_header(
+        "Wellspring",
+        "Wake up sharper with AI-powered cognitive challenges, smart alarms, and morning habit tracking.",
+    )
+
+    col_left, col_right = st.columns([1.25, 1], gap="large")
     with col_left:
         tab_login, tab_register = st.tabs(["Sign In", "Create Account"])
 
@@ -213,43 +434,60 @@ def render_auth_page() -> None:
                             st.rerun()
 
     with col_right:
-        st.subheader("Quick Demo Access")
-        st.write("Want to explore immediately without registering? Launch a demo session with sample data.")
-        if st.button("Enter Demo Mode", use_container_width=True):
-            with get_db_session() as db:
-                demo_email = "demo@wellspring.app"
-                user = db.query(User).filter(User.email == demo_email).first()
-                if not user:
-                    user = User(
-                        full_name="Demo User",
-                        email=demo_email,
-                        password_hash=hash_password("demo1234"),
-                        role="user",
-                        provider="local",
-                    )
-                    db.add(user)
-                    db.commit()
-                    db.refresh(user)
-                    db.add(
-                        Alarm(
-                            user_id=user.id,
-                            title="Morning Focus",
-                            alarm_time=dt_time(6, 30),
-                            repeat_days="Mon-Fri",
-                            difficulty_level="medium",
-                            challenge="math",
+        with st.container(border=True):
+            st.subheader("Quick Demo Access")
+            st.write(
+                "Explore the full platform right away with a pre-configured demo account, "
+                "sample morning alarm, cognitive puzzles, and analytics."
+            )
+            st.markdown(
+                """
+                - **Smart Alarms** paired with wake-up puzzles
+                - **7 Challenge Categories** across 5 difficulty tiers
+                - **Habit & Score Tracking** with achievement badges
+                """
+            )
+            if st.button("Enter Demo Mode", type="primary", use_container_width=True):
+                with get_db_session() as db:
+                    demo_email = "demo@wellspring.app"
+                    user = db.query(User).filter(User.email == demo_email).first()
+                    if not user:
+                        user = User(
+                            full_name="Demo User",
+                            email=demo_email,
+                            password_hash=hash_password("demo1234"),
+                            role="user",
+                            provider="local",
                         )
-                    )
-                    db.commit()
-                _set_logged_in_user(user)
-                st.rerun()
+                        db.add(user)
+                        db.commit()
+                        db.refresh(user)
+                        db.add(
+                            Alarm(
+                                user_id=user.id,
+                                title="Morning Focus",
+                                alarm_time=dt_time(6, 30),
+                                repeat_days="Mon-Fri",
+                                difficulty_level="medium",
+                                challenge="math",
+                            )
+                        )
+                        db.commit()
+                    _set_logged_in_user(user)
+                    st.rerun()
 
 
 def render_dashboard(user_id: int) -> None:
-    st.header("Dashboard")
+    _page_header("Dashboard", "Your morning readiness, active alarms, and recent cognitive performance.")
+
     with get_db_session() as db:
         alarms = db.query(Alarm).filter(Alarm.user_id == user_id).order_by(Alarm.alarm_time).all()
-        logs = db.query(ChallengeLog).filter(ChallengeLog.user_id == user_id).order_by(ChallengeLog.created_at.desc()).all()
+        logs = (
+            db.query(ChallengeLog)
+            .filter(ChallengeLog.user_id == user_id)
+            .order_by(ChallengeLog.created_at.desc())
+            .all()
+        )
         today = datetime.now(timezone.utc).date()
         habits = db.query(HabitLog).filter(HabitLog.user_id == user_id).all()
         habits_done_today = sum(1 for h in habits if h.completed and h.log_date and h.log_date.date() == today)
@@ -259,28 +497,35 @@ def render_dashboard(user_id: int) -> None:
     solved_challenges = sum(1 for l in logs if l.success)
     accuracy = round((solved_challenges / total_challenges) * 100, 1) if total_challenges else 0.0
 
-    m1, m2, m3, m4 = st.columns(4)
+    m1, m2, m3, m4 = st.columns(4, gap="medium")
     m1.metric("Active Alarms", active_alarms, f"{len(alarms)} total")
     m2.metric("Challenges Solved", solved_challenges, f"{total_challenges} attempts")
     m3.metric("Accuracy", f"{accuracy}%")
     m4.metric("Habits Done Today", habits_done_today)
 
-    st.divider()
+    st.write("")
     c_left, c_right = st.columns([1.1, 1], gap="large")
 
     with c_left:
-        st.subheader("Your Alarms")
+        st.subheader("Upcoming Alarms")
         if not alarms:
             st.info("No alarms yet. Create one in the **Alarms** tab.")
         else:
             for alarm in alarms:
-                status_label = "[Active]" if alarm.is_active else "[Inactive]"
+                badge_cls = "ws-badge-active" if alarm.is_active else "ws-badge-muted"
+                badge_txt = "Active" if alarm.is_active else "Paused"
                 with st.container(border=True):
-                    top_a, top_b = st.columns([3, 1])
-                    top_a.markdown(f"**{status_label} {alarm.title}** — `{alarm.alarm_time.strftime('%H:%M')}` ({alarm.repeat_days})")
-                    top_a.caption(f"Challenge: `{alarm.challenge}` · Difficulty: `{alarm.difficulty_level}`")
-                    if top_b.button("Wake Test", key=f"dash_wake_{alarm.id}", use_container_width=True):
-                        st.session_state["active_challenge"] = generate_cognitive_challenge(alarm.challenge, alarm.difficulty_level)
+                    top_a, top_b = st.columns([3, 1.1], vertical_alignment="center")
+                    top_a.markdown(
+                        f'<span class="ws-badge {badge_cls}">{badge_txt}</span>'
+                        f'<strong>{alarm.title}</strong> — <code>{alarm.alarm_time.strftime("%H:%M")}</code> ({alarm.repeat_days})',
+                        unsafe_allow_html=True,
+                    )
+                    top_a.caption(f"Challenge: {alarm.challenge.title()} | Difficulty: {alarm.difficulty_level.title()}")
+                    if top_b.button("Wake Test", key=f"dash_wake_{alarm.id}", type="primary", use_container_width=True):
+                        st.session_state["active_challenge"] = generate_cognitive_challenge(
+                            alarm.challenge, alarm.difficulty_level
+                        )
                         st.session_state["challenge_start_ts"] = time.time()
                         st.session_state["challenge_alarm_id"] = alarm.id
                         st.session_state["nav_page"] = "Cognitive Challenge"
@@ -289,12 +534,12 @@ def render_dashboard(user_id: int) -> None:
     with c_right:
         st.subheader("Recent Challenge Activity")
         if not logs:
-            st.info("No challenges completed yet. Try **Cognitive Challenge** to test yourself!")
+            st.info("No challenges completed yet. Open **Challenges** to test yourself.")
         else:
             rows = [
                 {
-                    "Type": l.challenge_type,
-                    "Difficulty": l.difficulty,
+                    "Type": l.challenge_type.title(),
+                    "Difficulty": l.difficulty.title(),
                     "Result": "Pass" if l.success else "Fail",
                     "Score": l.score,
                     "Time (s)": round(l.time_taken_seconds, 1),
@@ -305,7 +550,7 @@ def render_dashboard(user_id: int) -> None:
 
 
 def render_alarms(user_id: int) -> None:
-    st.header("Smart Alarms")
+    _page_header("Smart Alarms", "Configure wake-up schedules and pair each alarm with a cognitive puzzle.")
 
     with st.expander("Create New Alarm", expanded=False):
         with st.form("create_alarm_form"):
@@ -336,7 +581,7 @@ def render_alarms(user_id: int) -> None:
                     )
                 )
                 db.commit()
-            st.success("Alarm created!")
+            st.success("Alarm created.")
             st.rerun()
 
     with get_db_session() as db:
@@ -347,15 +592,21 @@ def render_alarms(user_id: int) -> None:
         return
 
     for alarm in alarms:
+        badge_cls = "ws-badge-active" if alarm.is_active else "ws-badge-muted"
+        badge_txt = "Active" if alarm.is_active else "Paused"
         with st.container(border=True):
-            col1, col2, col3, col4 = st.columns([3, 1.2, 1.2, 1])
-            col1.markdown(f"### {alarm.alarm_time.strftime('%H:%M')} — {alarm.title}")
+            col1, col2, col3, col4 = st.columns([3.2, 1, 1.2, 0.9], vertical_alignment="center")
+            col1.markdown(
+                f'<span class="ws-badge {badge_cls}">{badge_txt}</span>'
+                f'<span style="font-size:1.25rem;font-weight:700;">{alarm.alarm_time.strftime("%H:%M")} — {alarm.title}</span>',
+                unsafe_allow_html=True,
+            )
             col1.caption(
-                f"Repeat: `{alarm.repeat_days}` · Challenge: `{alarm.challenge}` "
-                f"(`{alarm.difficulty_level}`) · Snooze: {'On' if alarm.snooze_enabled else 'Off'}"
+                f"Repeat: {alarm.repeat_days} | Challenge: {alarm.challenge.title()} "
+                f"({alarm.difficulty_level.title()}) | Snooze: {'On' if alarm.snooze_enabled else 'Off'}"
             )
 
-            toggle_label = "Disable" if alarm.is_active else "Enable"
+            toggle_label = "Pause" if alarm.is_active else "Enable"
             if col2.button(toggle_label, key=f"toggle_{alarm.id}", use_container_width=True):
                 with get_db_session() as db:
                     db_alarm = db.query(Alarm).filter(Alarm.id == alarm.id, Alarm.user_id == user_id).first()
@@ -381,36 +632,39 @@ def render_alarms(user_id: int) -> None:
 
 
 def render_challenge(user_id: int) -> None:
-    st.header("Cognitive Challenge")
+    _page_header("Cognitive Challenge", "Sharpen your focus and dismiss alarms by solving timed puzzles.")
 
-    c1, c2, c3 = st.columns([1.5, 1.5, 1])
-    selected_type = c1.selectbox("Challenge Type", CHALLENGE_TYPES, index=0)
-    selected_diff = c2.selectbox("Difficulty", DIFFICULTIES, index=2)
-    c3.write("")
-    if c3.button("Generate New Challenge", type="primary", use_container_width=True):
-        st.session_state["active_challenge"] = generate_cognitive_challenge(selected_type, selected_diff)
-        st.session_state["challenge_start_ts"] = time.time()
-        st.session_state["challenge_alarm_id"] = None
-        st.session_state.pop("last_result", None)
-        st.rerun()
+    with st.container(border=True):
+        c1, c2, c3 = st.columns([1.5, 1.5, 1], vertical_alignment="bottom")
+        selected_type = c1.selectbox("Challenge Type", CHALLENGE_TYPES, index=0)
+        selected_diff = c2.selectbox("Difficulty", DIFFICULTIES, index=2)
+        if c3.button("Generate Challenge", type="primary", use_container_width=True):
+            st.session_state["active_challenge"] = generate_cognitive_challenge(selected_type, selected_diff)
+            st.session_state["challenge_start_ts"] = time.time()
+            st.session_state["challenge_alarm_id"] = None
+            st.session_state.pop("last_result", None)
+            st.rerun()
 
     if "last_result" in st.session_state:
         res = st.session_state["last_result"]
         if res["success"]:
-            st.success(f"Correct! Score: **{res['score']}** · Time: **{res['elapsed']:.1f}s**")
+            st.success(f"Correct! Score: **{res['score']}** | Time: **{res['elapsed']:.1f}s**")
             if res["unlocked"]:
-                st.balloons()
                 st.info("Unlocked achievements: " + ", ".join(res["unlocked"]))
         else:
             st.error(f"Incorrect. The correct answer was: **{res['correct_answer']}**")
 
     challenge = st.session_state.get("active_challenge")
     if not challenge:
-        st.info("Click **Generate New Challenge** (or trigger **Solve Challenge** from an alarm) to begin.")
+        st.info("Click **Generate Challenge** above (or trigger **Solve Challenge** from an alarm) to begin.")
         return
 
     with st.container(border=True):
-        st.subheader(f"{challenge.title} ({challenge.difficulty.title()})")
+        st.markdown(
+            f'<span class="ws-badge ws-badge-accent">{challenge.difficulty.title()}</span>'
+            f'<span style="font-size:1.25rem;font-weight:700;">{challenge.title}</span>',
+            unsafe_allow_html=True,
+        )
         st.caption(challenge.instructions)
         st.markdown(f"#### {challenge.question}")
         if challenge.hint:
@@ -431,7 +685,9 @@ def render_challenge(user_id: int) -> None:
             actual = str(user_answer or "").strip().lower()
             is_correct = actual == expected
 
-            diff_base = {"beginner": 60, "easy": 75, "medium": 85, "hard": 95, "expert": 100}.get(challenge.difficulty, 80)
+            diff_base = {"beginner": 60, "easy": 75, "medium": 85, "hard": 95, "expert": 100}.get(
+                challenge.difficulty, 80
+            )
             speed_bonus = max(0, int(15 - elapsed / 3))
             score = min(100, diff_base + speed_bonus) if is_correct else 0
 
@@ -459,7 +715,11 @@ def render_challenge(user_id: int) -> None:
                         )
                     )
                 db.commit()
-                solved_count = db.query(ChallengeLog).filter(ChallengeLog.user_id == user_id, ChallengeLog.success.is_(True)).count()
+                solved_count = (
+                    db.query(ChallengeLog)
+                    .filter(ChallengeLog.user_id == user_id, ChallengeLog.success.is_(True))
+                    .count()
+                )
                 unlocked = _unlock_achievements(db, user_id, solved_count, elapsed, score, is_correct)
 
             st.session_state["last_result"] = {
@@ -474,9 +734,10 @@ def render_challenge(user_id: int) -> None:
 
 
 def render_habits(user_id: int) -> None:
-    st.header("Morning Habits")
+    _page_header("Morning Habits", "Build consistency with daily post-wake routines.")
+
     with st.form("add_habit_form"):
-        c1, c2 = st.columns([3, 1])
+        c1, c2 = st.columns([3.5, 1], vertical_alignment="bottom")
         habit_name = c1.text_input("New Habit", placeholder="Drink 500ml water after waking up")
         add_btn = c2.form_submit_button("Add Habit", type="primary", use_container_width=True)
 
@@ -494,12 +755,17 @@ def render_habits(user_id: int) -> None:
         return
 
     for habit in habits:
+        badge_cls = "ws-badge-active" if habit.completed else "ws-badge-muted"
+        badge_txt = "Done" if habit.completed else "Pending"
         with st.container(border=True):
-            c1, c2, c3 = st.columns([4, 1.2, 1])
-            status_tag = "[Done]" if habit.completed else "[Todo]"
-            c1.markdown(f"**{status_tag} {habit.habit_name}**")
+            c1, c2, c3 = st.columns([4, 1.1, 0.9], vertical_alignment="center")
+            c1.markdown(
+                f'<span class="ws-badge {badge_cls}">{badge_txt}</span><strong>{habit.habit_name}</strong>',
+                unsafe_allow_html=True,
+            )
             btn_text = "Undo" if habit.completed else "Complete"
-            if c2.button(btn_text, key=f"hab_toggle_{habit.id}", use_container_width=True):
+            btn_type = "secondary" if habit.completed else "primary"
+            if c2.button(btn_text, key=f"hab_toggle_{habit.id}", type=btn_type, use_container_width=True):
                 with get_db_session() as db:
                     h = db.query(HabitLog).filter(HabitLog.id == habit.id, HabitLog.user_id == user_id).first()
                     if h:
@@ -516,65 +782,64 @@ def render_habits(user_id: int) -> None:
 
 
 def render_analytics(user_id: int) -> None:
-    st.header("Analytics & Achievements")
+    _page_header("Analytics & Achievements", "Track your cognitive speed, score trends, and unlocked milestones.")
+
     with get_db_session() as db:
         logs = db.query(ChallengeLog).filter(ChallengeLog.user_id == user_id).order_by(ChallengeLog.created_at).all()
-        unlocked = {a.badge_key: a for a in db.query(Achievement).filter(Achievement.user_id == user_id, Achievement.unlocked.is_(True)).all()}
+        unlocked = {
+            a.badge_key: a
+            for a in db.query(Achievement)
+            .filter(Achievement.user_id == user_id, Achievement.unlocked.is_(True))
+            .all()
+        }
 
     if logs:
         df = pd.DataFrame(
             [
                 {
                     "Attempt": idx + 1,
-                    "Type": l.challenge_type,
-                    "Difficulty": l.difficulty,
+                    "Type": l.challenge_type.title(),
+                    "Difficulty": l.difficulty.title(),
                     "Score": l.score,
                     "Time (s)": round(l.time_taken_seconds, 2),
-                    "Success": 1 if l.success else 0,
                 }
                 for idx, l in enumerate(logs)
             ]
         )
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns(2, gap="large")
         with c1:
-            st.subheader("Score Trend")
-            st.line_chart(df.set_index("Attempt")["Score"])
+            with st.container(border=True):
+                st.subheader("Score Trend")
+                st.line_chart(df.set_index("Attempt")["Score"])
         with c2:
-            st.subheader("Attempts by Category")
-            st.bar_chart(df["Type"].value_counts())
+            with st.container(border=True):
+                st.subheader("Attempts by Category")
+                st.bar_chart(df["Type"].value_counts())
     else:
         st.info("Complete at least one cognitive challenge to view analytics charts.")
 
     st.subheader("Achievements")
-    cols = st.columns(len(ACHIEVEMENT_DEFS))
-    for col, (key, title, desc, icon, _) in zip(cols, ACHIEVEMENT_DEFS):
+    cols = st.columns(len(ACHIEVEMENT_DEFS), gap="medium")
+    for col, (key, title, desc, _, _) in zip(cols, ACHIEVEMENT_DEFS):
         is_unlocked = key in unlocked
+        badge_cls = "ws-badge-active" if is_unlocked else "ws-badge-muted"
+        badge_txt = "Unlocked" if is_unlocked else "Locked"
         with col.container(border=True):
-            st.markdown(f"### {title}")
+            st.markdown(f'<span class="ws-badge {badge_cls}">{badge_txt}</span>', unsafe_allow_html=True)
+            st.markdown(f"#### {title}")
             st.caption(desc)
-            st.markdown("**Unlocked**" if is_unlocked else "*Locked*")
 
 
 def main() -> None:
     if "user_id" not in st.session_state:
-        apply_page_background("Auth")
+        apply_page_theme("Auth")
         render_auth_page()
         return
 
     user_id = st.session_state["user_id"]
-    with st.sidebar:
-        st.title("Wellspring")
-        st.caption(f"Signed in as **{st.session_state['user_name']}**")
-        pages = ["Dashboard", "Alarms", "Cognitive Challenge", "Morning Habits", "Analytics & Achievements"]
-        default_idx = pages.index(st.session_state.get("nav_page", "Dashboard")) if st.session_state.get("nav_page") in pages else 0
-        page = st.radio("Navigation", pages, index=default_idx)
-        st.session_state["nav_page"] = page
-        st.divider()
-        if st.button("Sign Out", use_container_width=True):
-            _logout()
-            st.rerun()
-
-    apply_page_background(page)
+    current_page = st.session_state.get("nav_page", "Dashboard")
+    apply_page_theme(current_page)
+    page = render_top_navbar(current_page)
 
     if page == "Dashboard":
         render_dashboard(user_id)

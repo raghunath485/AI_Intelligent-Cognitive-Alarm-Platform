@@ -72,11 +72,11 @@ NAV_PAGES = [
     ("Analytics & Achievements", "Analytics"),
 ]
 PAGE_BACKGROUNDS = {
-    "Auth": "https://images.unsplash.com/photo-1768995872741-1c6f32676c83?auto=format&fit=crop&w=1600&q=80",
-    "Dashboard": "https://images.unsplash.com/photo-1759513333352-d1ab38f47d15?auto=format&fit=crop&w=1600&q=80",
+    "Auth": "https://images.unsplash.com/photo-1791960466942-a056e967961a?auto=format&fit=crop&w=1600&q=80",
+    "Dashboard": "https://images.unsplash.com/photo-1769762831308-bd5e5248de3b?auto=format&fit=crop&w=1600&q=80",
     "Alarms": "https://images.unsplash.com/photo-1541480601022-2308c0f02487?auto=format&fit=crop&w=1600&q=80",
-    "Cognitive Challenge": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1600&q=80",
-    "Morning Habits": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80",
+    "Cognitive Challenge": "https://images.unsplash.com/photo-1767727239153-8bf7f6be90e6?auto=format&fit=crop&w=1600&q=80",
+    "Morning Habits": "https://images.unsplash.com/photo-1494390248081-4e521a5940db?auto=format&fit=crop&w=1600&q=80",
     "Analytics & Achievements": "https://images.unsplash.com/photo-1749527834495-ff6be501afed?auto=format&fit=crop&w=1600&q=80",
 }
 ACHIEVEMENT_DEFS = [
@@ -100,7 +100,7 @@ def apply_page_theme(page_name: str) -> None:
         }}
 
         .stApp {{
-            background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.72) 0%, rgba(9, 14, 28, 0.88) 100%), url("{bg_url}");
+            background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.36) 0%, rgba(9, 14, 28, 0.62) 100%), url("{bg_url}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;

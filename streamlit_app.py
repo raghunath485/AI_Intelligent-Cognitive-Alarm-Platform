@@ -149,57 +149,6 @@ def apply_page_theme(page_name: str) -> None:
             padding-bottom: 3rem;
         }}
 
-        /* Pond ripple layer behind all text and cards */
-        .ws-pond-layer {{
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }}
-        .ws-ripple {{
-            position: absolute;
-            border-radius: 50%;
-            border: 1.5px solid rgba(147, 197, 253, 0.36);
-            box-shadow:
-                0 0 22px rgba(59, 130, 246, 0.25),
-                inset 0 0 18px rgba(34, 197, 94, 0.14);
-            transform: translate(-50%, -50%) scale(0.08);
-            opacity: 0;
-            pointer-events: none;
-            animation: wsPondRipple 6.5s cubic-bezier(0.16, 0.72, 0.3, 1) infinite;
-        }}
-        .ws-ripple.r1 {{ left: 22%; top: 28%; width: 420px; height: 420px; animation-delay: 0s; }}
-        .ws-ripple.r2 {{ left: 22%; top: 28%; width: 420px; height: 420px; animation-delay: 2.1s; }}
-        .ws-ripple.r3 {{ left: 76%; top: 36%; width: 520px; height: 520px; animation-delay: 1.1s; }}
-        .ws-ripple.r4 {{ left: 76%; top: 36%; width: 520px; height: 520px; animation-delay: 3.4s; }}
-        .ws-ripple.r5 {{ left: 48%; top: 74%; width: 460px; height: 460px; animation-delay: 2.6s; }}
-        .ws-ripple-live {{
-            position: fixed;
-            border-radius: 50%;
-            border: 1.5px solid rgba(165, 180, 252, 0.52);
-            box-shadow:
-                0 0 20px rgba(59, 130, 246, 0.35),
-                inset 0 0 14px rgba(255, 59, 107, 0.18);
-            transform: translate(-50%, -50%) scale(0.05);
-            pointer-events: none;
-            z-index: 0;
-            animation: wsPondRipple 2.2s cubic-bezier(0.16, 0.72, 0.3, 1) forwards;
-        }}
-        @keyframes wsPondRipple {{
-            0% {{
-                transform: translate(-50%, -50%) scale(0.08);
-                opacity: 0.75;
-            }}
-            60% {{
-                opacity: 0.32;
-            }}
-            100% {{
-                transform: translate(-50%, -50%) scale(1.65);
-                opacity: 0;
-            }}
-        }}
-
         /* Floating sticky menu bar */
         .ws-float-bar {{
             position: sticky;
@@ -607,13 +556,6 @@ def apply_page_theme(page_name: str) -> None:
             border: 1px solid rgba(129, 140, 248, 0.38);
         }}
         </style>
-        <div class="ws-pond-layer" aria-hidden="true">
-            <span class="ws-ripple r1"></span>
-            <span class="ws-ripple r2"></span>
-            <span class="ws-ripple r3"></span>
-            <span class="ws-ripple r4"></span>
-            <span class="ws-ripple r5"></span>
-        </div>
         """,
         unsafe_allow_html=True,
     )

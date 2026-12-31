@@ -436,14 +436,15 @@ def apply_page_theme(page_name: str) -> None:
             font-weight: 800;
         }}
 
-        /* Buttons + Hold-to-Confirm press fill effect */
+        /* Buttons + Hold-to-Confirm press fill + Magnetic pull */
         .stButton > button,
         [data-testid="stFormSubmitButton"] > button {{
             border-radius: 10px !important;
             font-weight: 600 !important;
+            will-change: transform;
             background-repeat: no-repeat !important;
             background-position: left center !important;
-            transition: background-size 0.18s ease, transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+            transition: background-size 0.18s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease !important;
         }}
         .stButton > button[kind="primary"],
         [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
@@ -940,14 +941,42 @@ def apply_page_theme(page_name: str) -> None:
                         }}
 
                         let lastMove = 0;
+                        let activeMagBtn = null;
                         doc.addEventListener("pointermove", (e) => {{
                             screenToWater(e.clientX, e.clientY);
+
+                            // Magnetic pull on any hovered button
+                            const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+                            if (activeMagBtn && activeMagBtn !== btn) {{
+                                activeMagBtn.style.transform = "";
+                                activeMagBtn = null;
+                            }}
+                            if (btn && !btn.disabled) {{
+                                const r = btn.getBoundingClientRect();
+                                const dx = e.clientX - (r.left + r.width * 0.5);
+                                const dy = e.clientY - (r.top + r.height * 0.5);
+                                const strength = Math.min(0.28, 18 / Math.max(r.width, 40));
+                                const tx = (dx * strength).toFixed(2);
+                                const ty = (dy * 0.3).toFixed(2);
+                                btn.style.transform = `translate3d(${{tx}}px, ${{ty}}px, 0) scale(1.04)`;
+                                activeMagBtn = btn;
+                            }}
+
                             const now = Date.now();
                             if (now - lastMove < 85) return;
                             lastMove = now;
                             addRipple(e.clientX, e.clientY);
                         }}, {{ passive: true }});
-                        doc.addEventListener("pointerdown", (e) => addRipple(e.clientX, e.clientY), {{ passive: true }});
+                        doc.addEventListener("pointerleave", () => {{
+                            if (activeMagBtn) {{
+                                activeMagBtn.style.transform = "";
+                                activeMagBtn = null;
+                            }}
+                        }}, {{ passive: true }});
+                        doc.addEventListener("pointerdown", (e) => {{
+                            if (activeMagBtn) activeMagBtn.style.transform = "";
+                            addRipple(e.clientX, e.clientY);
+                        }}, {{ passive: true }});
 
                         function frame() {{
                             const t = (performance.now() - start) * 0.001;

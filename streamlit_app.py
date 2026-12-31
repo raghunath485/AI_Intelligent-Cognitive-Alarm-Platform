@@ -109,11 +109,15 @@ def apply_page_theme(page_name: str) -> None:
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }}
 
-        .stApp {{
+        body {{
             background-image: linear-gradient(180deg, rgba(9, 14, 28, 0.55) 0%, rgba(9, 14, 28, 0.72) 100%), url("{bg_url}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
+            color: #f8fafc;
+        }}
+        .stApp {{
+            background: transparent !important;
             color: #f8fafc;
         }}
         #ws-webgl-bg {{
@@ -123,7 +127,7 @@ def apply_page_theme(page_name: str) -> None:
             height: 100vh;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.92;
+            opacity: 0.94;
         }}
 
         /* Remove sidebar and top chrome completely */
@@ -640,6 +644,7 @@ def apply_page_theme(page_name: str) -> None:
                             uniform vec2 u_res;
                             uniform float u_time;
                             uniform vec3 u_tint;
+                            uniform vec2 u_cursor;
                             uniform vec4 u_ripples[8];
 
                             const float PI = 3.14159265;
@@ -851,7 +856,14 @@ def apply_page_theme(page_name: str) -> None:
                                 // Tone map + gamma
                                 col = col / (col + vec3(1.0));
                                 col = pow(col, vec3(1.0 / 2.2));
-                                gl_FragColor = vec4(col, 0.92);
+
+                                // Crisp caustic ripple rings directly under the cursor
+                                float cDist = length(uv - u_cursor);
+                                float cWave = sin(cDist * 48.0 - u_time * 9.0) * 0.5 + 0.5;
+                                float cMask = exp(-cDist * 6.5) * smoothstep(0.38, 0.0, cDist);
+                                col += mix(u_tint, vec3(0.45, 0.85, 1.0), 0.5) * cWave * cMask * 0.45;
+
+                                gl_FragColor = vec4(col, 0.94);
                             }}
                         `;
 
@@ -878,10 +890,12 @@ def apply_page_theme(page_name: str) -> None:
                         const uRes = gl.getUniformLocation(prog, "u_res");
                         const uTime = gl.getUniformLocation(prog, "u_time");
                         const uTint = gl.getUniformLocation(prog, "u_tint");
+                        const uCursor = gl.getUniformLocation(prog, "u_cursor");
                         const uRipples = gl.getUniformLocation(prog, "u_ripples");
 
                         const ripples = new Float32Array(32);
                         let rIdx = 0;
+                        let cursorUV = [0.0, -0.2];
                         const start = performance.now();
 
                         function resize() {{
@@ -893,12 +907,33 @@ def apply_page_theme(page_name: str) -> None:
                         resize();
                         parentWin.addEventListener("resize", resize);
 
+                        // Intersect camera ray from cursor with water plane y = -0.85
+                        function screenToWater(clientX, clientY) {{
+                            const w = parentWin.innerWidth || 1;
+                            const h = parentWin.innerHeight || 1;
+                            const aspect = w / h;
+                            const u = ((clientX / w) - 0.5) * aspect;
+                            const v = 0.5 - (clientY / h);
+                            cursorUV = [u, v];
+
+                            const roY = 0.45;
+                            const roZ = 3.6;
+                            const len = Math.sqrt(u * u + v * v + 1.35 * 1.35);
+                            const rdX = u / len;
+                            const rdY = v / len;
+                            const rdZ = -1.35 / len;
+                            if (rdY < -0.04) {{
+                                const tHit = (-0.85 - roY) / rdY;
+                                return [rdX * tHit, roZ + rdZ * tHit];
+                            }}
+                            return [u * 3.0, -1.5];
+                        }}
+
                         function addRipple(clientX, clientY) {{
-                            const nx = ((clientX / parentWin.innerWidth) - 0.5) * 3.4;
-                            const nz = ((clientY / parentWin.innerHeight) - 0.5) * 2.6;
+                            const hit = screenToWater(clientX, clientY);
                             const nowSec = (performance.now() - start) * 0.001;
-                            ripples[rIdx * 4 + 0] = nx;
-                            ripples[rIdx * 4 + 1] = nz;
+                            ripples[rIdx * 4 + 0] = hit[0];
+                            ripples[rIdx * 4 + 1] = hit[1];
                             ripples[rIdx * 4 + 2] = nowSec;
                             ripples[rIdx * 4 + 3] = 1.0;
                             rIdx = (rIdx + 1) % 8;
@@ -906,8 +941,9 @@ def apply_page_theme(page_name: str) -> None:
 
                         let lastMove = 0;
                         doc.addEventListener("pointermove", (e) => {{
+                            screenToWater(e.clientX, e.clientY);
                             const now = Date.now();
-                            if (now - lastMove < 220) return;
+                            if (now - lastMove < 85) return;
                             lastMove = now;
                             addRipple(e.clientX, e.clientY);
                         }}, {{ passive: true }});
@@ -919,6 +955,7 @@ def apply_page_theme(page_name: str) -> None:
                             gl.uniform2f(uRes, canvas.width, canvas.height);
                             gl.uniform1f(uTime, t);
                             gl.uniform3f(uTint, ct[0], ct[1], ct[2]);
+                            gl.uniform2f(uCursor, cursorUV[0], cursorUV[1]);
                             gl.uniform4fv(uRipples, ripples);
                             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
                             parentWin.requestAnimationFrame(frame);
